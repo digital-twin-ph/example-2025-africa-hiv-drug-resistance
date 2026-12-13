@@ -1,0 +1,28 @@
+province,drug_class,events,total
+Eastern Cape,NNRTI,4,25
+Eastern Cape,NRTI,1,25
+Eastern Cape,PI,0,25
+Free State,NNRTI,3,25
+Free State,NRTI,1,25
+Free State,PI,0,25
+Gauteng,NNRTI,3,47
+Gauteng,NRTI,1,47
+Gauteng,PI,0,47
+KwaZulu-Natal,NNRTI,10,121
+KwaZulu-Natal,NRTI,3,121
+KwaZulu-Natal,PI,1,121
+Limpopo,NNRTI,1,13
+Limpopo,NRTI,0,13
+Limpopo,PI,0,13
+Mpumalanga,NNRTI,1,27
+Mpumalanga,NRTI,1,27
+Mpumalanga,PI,1,27
+North West,NNRTI,1,13
+North West,NRTI,0,13
+North West,PI,0,13
+Northern Cape,NNRTI,0,1
+Northern Cape,NRTI,0,1
+Northern Cape,PI,0,1
+Western Cape,NNRTI,0,5
+Western Cape,NRTI,0,5
+Western Cape,PI,0,5

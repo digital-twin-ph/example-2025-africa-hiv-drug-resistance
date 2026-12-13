@@ -1,0 +1,66 @@
+NOTICE — Third-Party Data & Attribution
+========================================
+
+This worked-example repository bundles compact, openly licensed data derived
+from four independent public sources, each retaining its own licence and
+attribution. Zero controlled-access cohort data (no PHIA or PANGEA), zero
+Stanford HIVdb All-Rights-Reserved flat files, and zero GADM non-commercial
+polygons are redistributed here.
+
+1. South Africa National Pretreatment HIV Drug Resistance Survey
+   (`data/south-africa-pdr-provinces.csv`, `data/south-africa-pdr-by-class.csv`,
+   and mutation profiles in `data/south-africa-277-isolates.csv`)
+   - Source: PubMed Central PMC5132262
+     https://pmc.ncbi.nlm.nih.gov/articles/PMC5132262/
+   - Citation: Steegen K, Carmona S, Bronze M, Papathanasopoulos MA, van Zyl G,
+     Goedhals D, MacLeod W, Sanne I, Stevens WS. "Moderate Levels of
+     Pre-Treatment HIV-1 Antiretroviral Drug Resistance Detected in the First
+     South African National Survey." PLOS ONE 11(12): e0167565 (2016).
+     doi:10.1371/journal.pone.0167565.
+   - Licence: Creative Commons Attribution 4.0 International (CC BY 4.0; full
+     text in LICENSE).
+
+2. South Africa HIV-1 pol Isolate Metadata (`data/south-africa-277-isolates.csv`)
+   - Source: NCBI GenBank / International Nucleotide Sequence Database
+     Collaboration (INSDC), accessions KT892975 through KT893251 (277 records)
+     https://www.ncbi.nlm.nih.gov/nuccore/KT892975
+   - Fields used: accession, isolate identifier (province-coded), exact
+     collection_date, HIV-1 subtype, and pol sequence length (bp).
+   - Licence: INSDC public domain / unrestricted public archive.
+
+3. Tanzania Acquired HIV Drug Resistance & HIV-1 Subtype Synthesis
+   (`data/tanzania-adr-cohorts.csv`, `data/tanzania-adr-by-class.csv`,
+   `data/tanzania-regional-subtypes.csv`)
+   - Source: PubMed Central PMC12390731
+     https://pmc.ncbi.nlm.nih.gov/articles/PMC12390731/
+   - Citation: Henerico S, Lyimo E, Makubi AN, Mshana SE, Kasang C,
+     Kalluvya SE, et al. "HIV-1 Drug Resistance and Subtype Distribution in
+     Tanzania: A Systematic Review and Meta-Analysis (2004–2021)."
+     Viruses 17(8): 1115 (2025). doi:10.3390/v17081115.
+   - Note: Cohort event counts were back-calculated from rounded Table 1
+     percentages multiplied by genotyped denominators (`back_calculated = yes`),
+     and source-table anomalies (including Crowell et al. participants 31 vs.
+     genotyped 185) are preserved transparently in `data_quality_note`.
+   - Licence: Creative Commons Attribution 4.0 International (CC BY 4.0; full
+     text in LICENSE).
+
+4. Administrative Boundaries (`geo/south-africa-9-provinces.geojson`,
+   `geo/tanzania-31-regions.geojson`)
+   - Source: geoBoundaries gbOpen snapshot
+     1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc
+     - South Africa ADM1 (9 provinces, 2020): OCHA ROSEA / South African
+       Municipal Demarcation Board — Creative Commons Attribution 3.0
+       Intergovernmental Organisations (CC BY 3.0 IGO).
+     - Tanzania ADM1 (31 regions, 2019): Tanzania National Bureau of Statistics
+       (NBS) — Creative Commons Attribution 4.0 International (CC BY 4.0).
+   - Citation: Runfola D, Anderson A, Baier H, Crittenden M, Dowker E,
+     Fuhrig S, Goodman S, Grimsley G, Layko R, Melville G, Oberman M,
+     Oberman J, Peck S, Phipps S, Scott A, Snelgrove J, Stoner E,
+     Thibeault A, Tieman K, Tushman M, Van Etten J. "geoBoundaries: A global
+     database of political administrative boundaries." PLoS ONE 15(4):
+     e0231866 (2020). doi:10.1371/journal.pone.0231866.
+   - Spelling reconciliations logged in `geo/boundary-name-map.csv`:
+     ZAF `Nothern Cape` -> `Northern Cape`; TZA `Dar-es-salaam` -> `Dar es Salaam`.
+
+5. Preparation, Diagram, and Project Build Scripts (`scripts/`)
+   - Licence: Apache-2.0.

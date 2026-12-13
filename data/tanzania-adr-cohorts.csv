@@ -1,0 +1,26 @@
+cohort_id,study_ref,sampling_year_raw,midpoint_year,region,age_group,vf_threshold,participants,genotyped,overall_drm_pct,nrti_pct,nnrti_pct,pi_pct,insti_pct,events_overall,events_nrti,events_nnrti,events_pi,events_insti,subtype_a1_pct,subtype_c_pct,subtype_d_pct,crf_urf_pct,events_subtype_a1,events_subtype_c,events_subtype_d,events_crf_urf,back_calculated,data_quality_note
+Bircher et al. (Adults),Bircher et al.,2005–2016,2010,Morogoro,Adults,1000,517,56,50.0,82.0,,1.0,,28,46,,1,,31.0,47.0,12.0,11.0,17,26,7,6,yes,NNRTI % blank in Table 1
+Bircher et al. (Children),Bircher et al.,2005–2016,2010,Morogoro,Children,1000,53,19,63.0,84.0,84.0,,,12,16,16,,,,,,,,,,,yes,ok
+Mziray et al. (Adults),Mziray et al.,2017–2018,2018,Kilimanjaro,Adults,1000,124,25,96.0,68.0,92.0,8.0,,24,17,23,2,,36.0,48.0,8.0,8.0,9,12,2,2,yes,ok
+Bratholm et al. (Children),Bratholm et al.,2009,2009,Manyara,Children,200,19,11,58.0,58.0,58.0,,,6,6,6,,,26.0,16.0,11.0,5.0,3,2,1,1,yes,ok
+Barabona et al. (Adults),Barabona et al.,2017,2017,Dar es Salaam,Adults,400,166,111,90.0,92.0,95.0,13.0,,100,102,105,14,,45.0,31.0,8.0,16.0,50,34,9,18,yes,ok
+Henerico et al. (Adults),Henerico et al.,2013–2017,2015,Mwanza,Adults,1000,326,58,86.0,77.0,86.0,,,50,45,50,,,36.0,34.0,27.0,7.0,21,20,16,4,yes,ok
+Ramadhan et al. (Adults),Ramadhan et al.,2005,2005,Kilimanjaro,Adults,400,150,27,56.0,87.0,100.0,,,15,23,27,,,37.0,26.0,37.0,,10,7,10,,yes,ok
+Dow et al. (Children),Dow et al.,2013–2015,2014,Kilimanjaro,Children,400,280,71,100.0,,,,,71,,,,,54.0,21.0,20.0,6.0,38,15,14,4,yes,NNRTI % blank in Table 1
+Hawkins et al. (Adults),Hawkins et al.,2006–2008,2007,Dar es Salaam,Adults,1000,2403,115,76.0,57.0,70.0,,,87,66,80,,,27.0,38.0,28.0,6.0,31,44,32,7,yes,ok
+Sangeda et al. (Adults),Sangeda et al.,2010–2011,2010,Dar es Salaam,Adults,400,210,26,92.0,70.0,83.0,,,24,18,22,,,65.0,35.0,27.0,31.0,17,9,7,8,yes,ok
+Muri et al. (Children),Muri et al.,2013,2013,Morogoro,Children,1000,213,52,90.0,81.0,90.0,,,47,42,47,,,33.0,44.0,21.0,2.0,17,23,11,1,yes,ok
+Mosha et al. (Adults),Mosha et al.,2007,2007,Dar es Salaam,Adults,400,150,24,83.0,71.0,79.0,,,20,17,19,,,38.0,29.0,17.0,17.0,9,7,4,4,yes,ok
+Johannessen et al. (Adults),Johannessen et al.,2018,2018,Manyara,Adults,400,218,22,82.0,78.0,89.0,,,18,17,20,,,14.0,32.0,36.0,9.0,3,7,8,2,yes,ok
+Ngarina et al. (Adults),Ngarina et al.,2004–2006,2005,Dar es Salaam,Adults,400,73,20,34.0,60.0,90.0,,,7,12,18,,,40.0,20.0,5.0,10.0,8,4,1,2,yes,ok
+Crowell et al. (Adults),Crowell et al.,2013–2019,2016,Mbeya,Adults,1000,31,185,77.0,65.0,77.0,3.0,,142,120,142,6,,23.0,54.0,6.0,15.0,43,100,11,28,yes,upstream Table 1 typo: participants (31) < genotyped (185)
+Ramadhan et al. 2004–2015 (Adults),Ramadhan et al.,2004–2015,2010,Kilimanjaro,Adults,400,450,44,80.0,94.0,97.0,,,35,41,43,,,25.0,18.0,18.0,39.0,11,8,8,17,yes,ok
+Kroidl et al. (Adults),Kroidl et al.,2013–2015,2014,Mbeya,Adults,1000,356,30,100.0,97.0,100.0,,,30,29,30,,,30.0,63.0,,7.0,9,19,,2,yes,ok
+Dow et al. 2012–2013 (Children),Dow et al.,2012–2013,2012,Kilimanjaro,Children,400,54,35,65.0,89.0,89.0,,,23,31,31,,,35.0,14.0,31.0,17.0,12,5,11,6,yes,ok
+Ntamatungiro et al. (Adults),Ntamatungiro et al.,2013,2013,Morogoro,Adults,50,304,21,81.0,88.0,100.0,,,17,18,21,,,33.0,29.0,33.0,5.0,7,6,7,1,yes,ok
+Kamori et al. (Children),Kamori et al.,2020,2020,National,Children,1000,866,92,78.0,53.0,70.0,8.0,5.0,72,49,64,7,5,30.0,41.0,7.0,22.0,28,38,6,20,yes,ok
+Kamori et al. (Adults),Kamori et al.,2020,2020,National,Adults,1000,1173,42,58.0,27.0,49.0,9.0,7.0,24,11,21,4,3,36.0,45.0,0.0,19.0,15,19,0,8,yes,ok
+Maseke et al. (Children),Maseke et al.,2020,2020,Dar es Salaam,Children,1000,131,19,68.0,69.0,85.0,,,13,13,16,,,,,,,,,,,yes,ok
+Wallis et al. (Adults),Wallis et al.,Not reported,,Kilimanjaro,Adults,1000,32,32,97.0,97.0,97.0,,,31,31,31,,,,,,,,,,,yes,sampling year not reported in Table 1
+Rugemalila et al. (Children),Rugemalila et al.,Not reported,,Dar es Salaam,Children,1000,578,64,72.0,44.0,68.0,3.0,6.0,46,28,44,2,4,30.0,44.0,4.0,25.0,19,28,3,16,yes,sampling year not reported in Table 1
+Khamadi et al. (Children),Khamadi et al.,2019–2021,2020,Mbeya,Children,1000,707,74,81.0,68.0,72.0,1.0,4.0,60,50,53,1,3,23.0,49.0,7.0,17.0,17,36,5,13,yes,ok

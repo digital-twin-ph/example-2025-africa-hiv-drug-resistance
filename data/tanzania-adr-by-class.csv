@@ -1,0 +1,60 @@
+cohort_id,region,age_group,midpoint_year,drug_class,events,total,back_calculated
+Bircher et al. (Adults),Morogoro,Adults,2010,NRTI,46,56,yes
+Bircher et al. (Adults),Morogoro,Adults,2010,PI,1,56,yes
+Bircher et al. (Children),Morogoro,Children,2010,NNRTI,16,19,yes
+Bircher et al. (Children),Morogoro,Children,2010,NRTI,16,19,yes
+Mziray et al. (Adults),Kilimanjaro,Adults,2018,NNRTI,23,25,yes
+Mziray et al. (Adults),Kilimanjaro,Adults,2018,NRTI,17,25,yes
+Mziray et al. (Adults),Kilimanjaro,Adults,2018,PI,2,25,yes
+Bratholm et al. (Children),Manyara,Children,2009,NNRTI,6,11,yes
+Bratholm et al. (Children),Manyara,Children,2009,NRTI,6,11,yes
+Barabona et al. (Adults),Dar es Salaam,Adults,2017,NNRTI,105,111,yes
+Barabona et al. (Adults),Dar es Salaam,Adults,2017,NRTI,102,111,yes
+Barabona et al. (Adults),Dar es Salaam,Adults,2017,PI,14,111,yes
+Henerico et al. (Adults),Mwanza,Adults,2015,NNRTI,50,58,yes
+Henerico et al. (Adults),Mwanza,Adults,2015,NRTI,45,58,yes
+Ramadhan et al. (Adults),Kilimanjaro,Adults,2005,NNRTI,27,27,yes
+Ramadhan et al. (Adults),Kilimanjaro,Adults,2005,NRTI,23,27,yes
+Hawkins et al. (Adults),Dar es Salaam,Adults,2007,NNRTI,80,115,yes
+Hawkins et al. (Adults),Dar es Salaam,Adults,2007,NRTI,66,115,yes
+Sangeda et al. (Adults),Dar es Salaam,Adults,2010,NNRTI,22,26,yes
+Sangeda et al. (Adults),Dar es Salaam,Adults,2010,NRTI,18,26,yes
+Muri et al. (Children),Morogoro,Children,2013,NNRTI,47,52,yes
+Muri et al. (Children),Morogoro,Children,2013,NRTI,42,52,yes
+Mosha et al. (Adults),Dar es Salaam,Adults,2007,NNRTI,19,24,yes
+Mosha et al. (Adults),Dar es Salaam,Adults,2007,NRTI,17,24,yes
+Johannessen et al. (Adults),Manyara,Adults,2018,NNRTI,20,22,yes
+Johannessen et al. (Adults),Manyara,Adults,2018,NRTI,17,22,yes
+Ngarina et al. (Adults),Dar es Salaam,Adults,2005,NNRTI,18,20,yes
+Ngarina et al. (Adults),Dar es Salaam,Adults,2005,NRTI,12,20,yes
+Crowell et al. (Adults),Mbeya,Adults,2016,NNRTI,142,185,yes
+Crowell et al. (Adults),Mbeya,Adults,2016,NRTI,120,185,yes
+Crowell et al. (Adults),Mbeya,Adults,2016,PI,6,185,yes
+Ramadhan et al. 2004–2015 (Adults),Kilimanjaro,Adults,2010,NNRTI,43,44,yes
+Ramadhan et al. 2004–2015 (Adults),Kilimanjaro,Adults,2010,NRTI,41,44,yes
+Kroidl et al. (Adults),Mbeya,Adults,2014,NNRTI,30,30,yes
+Kroidl et al. (Adults),Mbeya,Adults,2014,NRTI,29,30,yes
+Dow et al. 2012–2013 (Children),Kilimanjaro,Children,2012,NNRTI,31,35,yes
+Dow et al. 2012–2013 (Children),Kilimanjaro,Children,2012,NRTI,31,35,yes
+Ntamatungiro et al. (Adults),Morogoro,Adults,2013,NNRTI,21,21,yes
+Ntamatungiro et al. (Adults),Morogoro,Adults,2013,NRTI,18,21,yes
+Kamori et al. (Children),National,Children,2020,NNRTI,64,92,yes
+Kamori et al. (Children),National,Children,2020,NRTI,49,92,yes
+Kamori et al. (Children),National,Children,2020,PI,7,92,yes
+Kamori et al. (Children),National,Children,2020,INSTI,5,92,yes
+Kamori et al. (Adults),National,Adults,2020,NNRTI,21,42,yes
+Kamori et al. (Adults),National,Adults,2020,NRTI,11,42,yes
+Kamori et al. (Adults),National,Adults,2020,PI,4,42,yes
+Kamori et al. (Adults),National,Adults,2020,INSTI,3,42,yes
+Maseke et al. (Children),Dar es Salaam,Children,2020,NNRTI,16,19,yes
+Maseke et al. (Children),Dar es Salaam,Children,2020,NRTI,13,19,yes
+Wallis et al. (Adults),Kilimanjaro,Adults,,NNRTI,31,32,yes
+Wallis et al. (Adults),Kilimanjaro,Adults,,NRTI,31,32,yes
+Rugemalila et al. (Children),Dar es Salaam,Children,,NNRTI,44,64,yes
+Rugemalila et al. (Children),Dar es Salaam,Children,,NRTI,28,64,yes
+Rugemalila et al. (Children),Dar es Salaam,Children,,PI,2,64,yes
+Rugemalila et al. (Children),Dar es Salaam,Children,,INSTI,4,64,yes
+Khamadi et al. (Children),Mbeya,Children,2020,NNRTI,53,74,yes
+Khamadi et al. (Children),Mbeya,Children,2020,NRTI,50,74,yes
+Khamadi et al. (Children),Mbeya,Children,2020,PI,1,74,yes
+Khamadi et al. (Children),Mbeya,Children,2020,INSTI,3,74,yes

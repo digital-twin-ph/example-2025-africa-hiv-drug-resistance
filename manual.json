@@ -1,0 +1,244 @@
+{
+  "schema": "fieldwork/worked-example-manual/1",
+  "example": "urn:fieldwork:example:africa-hiv-drug-resistance-2025",
+  "intro": "Five workflows exploring pretreatment HIV drug resistance (PDR) across 9 South African provinces (277 NCBI GenBank HIV-1 pol sequences, Steegen et al. 2016) alongside acquired HIV drug resistance (ADR) and HIV-1 subtype geography across 25 Tanzanian cohorts (Henerico et al. 2025). Every table and boundary file is bundled in this repository so all five workflows run offline on a fresh device.",
+  "workflows": [
+    {
+      "name": "Where did pretreatment HIVDR cross WHO’s 10% action threshold? (South Africa)",
+      "steps": [
+        {
+          "note": "Start with South Africa’s 9 provincial boundaries from geoBoundaries ZAF/ADM1 (CC BY 3.0 IGO) paired with exact provincial counts from Steegen et al., PLOS ONE 2016 Table 1 (PMC5132262, CC BY 4.0)."
+        },
+        {
+          "source": {
+            "site": "Steegen et al. 2016 (PMC5132262, CC BY 4.0) & geoBoundaries ZAF/ADM1 (CC BY 3.0 IGO)",
+            "from": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5132262/",
+            "names": [
+              "south-africa-pdr-provinces.csv",
+              "south-africa-9-provinces.geojson"
+            ],
+            "how": "Prepared deterministically by scripts/prepare.py and carried in data/ and geo/."
+          }
+        },
+        { "add": "study_area", "as": "zaf_area" },
+        { "add": "table_input", "as": "prov_wide" },
+        {
+          "note": "First inspect the denominator: compute provincial sequencing completion (available_sequences / assigned_samples) before interpreting resistance percentages."
+        },
+        { "add": "rate", "as": "seq_comp" },
+        { "connect": { "from": "prov_wide", "to": "seq_comp", "port": "records" } },
+        { "add": "join_table_to_area", "as": "join_comp" },
+        { "connect": { "from": "seq_comp", "to": "join_comp", "port": "records" } },
+        { "connect": { "from": "zaf_area", "to": "join_comp", "port": "area" } },
+        { "add": "map_output", "as": "map_comp" },
+        { "connect": { "from": "join_comp", "to": "map_comp", "port": "polygons" } },
+        { "connect": { "from": "zaf_area", "to": "map_comp", "port": "area" } },
+        {
+          "note": "Now compute provincial pretreatment NNRTI resistance (nnrti_sdrm / available_sequences) both as point rates for mapping and WHO rule classification, and with exact Clopper-Pearson 95% intervals to expose small-denominator uncertainty."
+        },
+        { "add": "rate", "as": "nnrti_rate" },
+        { "connect": { "from": "prov_wide", "to": "nnrti_rate", "port": "records" } },
+        { "add": "rate", "as": "nnrti_ci" },
+        { "connect": { "from": "prov_wide", "to": "nnrti_ci", "port": "records" } },
+        { "add": "chart_output", "as": "chart_nnrti_ci" },
+        { "connect": { "from": "nnrti_ci", "to": "chart_nnrti_ci", "port": "records" } },
+        {
+          "note": "Apply WHO’s 2017 pretreatment NNRTI action thresholds (>= 10% action, 5% to < 10% moderate, < 5% low — check denominator)."
+        },
+        { "add": "apply_ruleset", "as": "who_rule" },
+        { "connect": { "from": "nnrti_rate", "to": "who_rule", "port": "subjects" } },
+        { "add": "table_output", "as": "tbl_who" },
+        { "connect": { "from": "who_rule", "to": "tbl_who", "port": "table" } },
+        {
+          "note": "Join provincial NNRTI PDR onto the 9 provinces and test spatial autocorrelation with queen-contiguity Moran’s I (999 shuffles)."
+        },
+        { "add": "join_table_to_area", "as": "join_nnrti" },
+        { "connect": { "from": "nnrti_rate", "to": "join_nnrti", "port": "records" } },
+        { "connect": { "from": "zaf_area", "to": "join_nnrti", "port": "area" } },
+        { "add": "spatial_autocorrelation", "as": "moran_nnrti" },
+        { "connect": { "from": "join_nnrti", "to": "moran_nnrti", "port": "polygons" } },
+        { "add": "map_output", "as": "map_nnrti" },
+        { "connect": { "from": "moran_nnrti", "to": "map_nnrti", "port": "polygons" } },
+        { "connect": { "from": "zaf_area", "to": "map_nnrti", "port": "area" } },
+        { "run": true },
+        {
+          "see": "Eastern Cape (16.0%, 4/25) and Free State (12.0%, 3/25) cross WHO’s 10% threshold; four provinces fall in 5–10% (including KwaZulu-Natal at 8.3%, 10/121); three fall below 5%, but Western Cape (0/5, 21.7% sequencing completion) and Northern Cape (0/1) carry upper 95% Clopper-Pearson bounds of 48.9% and 83.3%. Moran’s I = −0.181 (z = −0.31, p = 0.759; 0 local clusters)."
+        }
+      ]
+    },
+    {
+      "name": "Which mutations drive pretreatment resistance across the 277 GenBank isolates?",
+      "steps": [
+        {
+          "note": "Load all 277 public NCBI GenBank HIV-1 pol records (KT892975–KT893251) joined 25/25 by sample ID to Steegen et al. Table 2 mutation profiles."
+        },
+        {
+          "source": {
+            "site": "NCBI GenBank (KT892975–KT893251, INSDC) & Steegen et al. 2016 Table 2 (CC BY 4.0)",
+            "from": "https://www.ncbi.nlm.nih.gov/nuccore/KT892975",
+            "names": [
+              "south-africa-277-isolates.csv"
+            ],
+            "how": "Assembled from NCBI E-utilities esummary metadata and Steegen et al. Table 2 via scripts/prepare.py."
+          }
+        },
+        { "add": "table_input", "as": "isolates" },
+        {
+          "note": "Plot the monthly collection curve across 2013–2014 using exact daily GenBank collection dates, split by SDRM status."
+        },
+        { "add": "case_series", "as": "iso_series" },
+        { "connect": { "from": "isolates", "to": "iso_series", "port": "cases" } },
+        { "add": "chart_output", "as": "chart_iso_time" },
+        { "connect": { "from": "iso_series", "to": "chart_iso_time", "port": "records" } },
+        {
+          "note": "Filter to the 25 isolates carrying at least one SDRM and classify K103N presence transparently using apply_ruleset."
+        },
+        { "add": "select_rows", "as": "res_only" },
+        { "connect": { "from": "isolates", "to": "res_only", "port": "records" } },
+        { "add": "apply_ruleset", "as": "k103n_rule" },
+        { "connect": { "from": "res_only", "to": "k103n_rule", "port": "subjects" } },
+        { "add": "group_table", "as": "k103n_totals" },
+        { "connect": { "from": "k103n_rule", "to": "k103n_totals", "port": "records" } },
+        { "add": "chart_output", "as": "chart_k103n" },
+        { "connect": { "from": "k103n_totals", "to": "chart_k103n", "port": "records" } },
+        {
+          "note": "Test whether KwaZulu-Natal (121 of 277 sequences) differed in Any SDRM prevalence from the other 8 provinces combined (156 sequences)."
+        },
+        { "add": "apply_ruleset", "as": "kzn_rule" },
+        { "connect": { "from": "isolates", "to": "kzn_rule", "port": "subjects" } },
+        { "add": "two_by_two", "as": "kzn_2x2" },
+        { "connect": { "from": "kzn_rule", "to": "kzn_2x2", "port": "records" } },
+        { "add": "table_output", "as": "tbl_kzn_2x2" },
+        { "connect": { "from": "kzn_2x2", "to": "tbl_kzn_2x2", "port": "table" } },
+        { "run": true },
+        {
+          "see": "K103N appears in 16 of 25 resistant isolates (64%), with 6 isolates carrying dual NNRTI + NRTI mutations (including K65R and M184V). KwaZulu-Natal (11/121 = 9.09%) and the other 8 provinces (14/156 = 8.97%) show virtually identical Any SDRM prevalence (ratio 1.01, 95% CI 0.48–2.15, Katz log)."
+        }
+      ]
+    },
+    {
+      "name": "Why zero-event strata break naive pooling: Binomial-Normal vs. Logit",
+      "steps": [
+        {
+          "note": "Load South Africa’s 9 provinces × 3 drug classes (27 strata), where 13 of 27 strata have zero resistance events (2/9 NNRTI, 4/9 NRTI, 7/9 PI)."
+        },
+        {
+          "source": {
+            "site": "Steegen et al., PLOS ONE 2016 Table 1 (PMC5132262, CC BY 4.0)",
+            "from": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5132262/",
+            "names": [
+              "south-africa-pdr-by-class.csv"
+            ],
+            "how": "Prepared deterministically by scripts/prepare.py and carried in data/."
+          }
+        },
+        { "add": "table_input", "as": "za_class" },
+        {
+          "note": "Run Fieldwork’s pool_estimates side by side on the exact same table: first with the exact binomial-normal GLMM (no +0.5 zero-cell correction), then with the standard logit (+0.5 continuity correction)."
+        },
+        { "add": "pool_estimates", "as": "pool_bn" },
+        { "connect": { "from": "za_class", "to": "pool_bn", "port": "studies" } },
+        { "add": "pool_estimates", "as": "pool_logit" },
+        { "connect": { "from": "za_class", "to": "pool_logit", "port": "studies" } },
+        { "add": "table_output", "as": "tbl_pool_bn" },
+        { "connect": { "from": "pool_bn", "to": "tbl_pool_bn", "port": "table" } },
+        { "add": "table_output", "as": "tbl_pool_logit" },
+        { "connect": { "from": "pool_logit", "to": "tbl_pool_logit", "port": "table" } },
+        { "add": "chart_output", "as": "chart_pool_bn" },
+        { "connect": { "from": "pool_bn", "to": "chart_pool_bn", "port": "records" } },
+        { "run": true },
+        {
+          "see": "Binomial-Normal recovers NNRTI 8.3% (5.2–13.0%), NRTI 2.5% (1.1–5.9%), and PI 0.7% (0.1–3.6%; Q = 17.17, p = 0.0002) matching the exact 2/277 crude PI rate. Standard logit (+0.5) inflates rare PI PDR nearly 3.8× to 2.7% (1.0–7.1%) because 7 of 9 provinces had zero PI events."
+        }
+      ]
+    },
+    {
+      "name": "Acquired HIVDR in Tanzania (2004–2021): drug classes, age, and the dolutegravir era",
+      "steps": [
+        {
+          "note": "Load 59 cohort-by-class rows across 25 Tanzanian acquired HIVDR cohorts (2004–2021) from Henerico et al., Viruses 2025 Table 1 (PMC12390731, CC BY 4.0). Event counts are explicitly flagged as back-calculated from rounded percentages."
+        },
+        {
+          "source": {
+            "site": "Henerico et al., Viruses 2025 (PMC12390731, CC BY 4.0)",
+            "from": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12390731/",
+            "names": [
+              "tanzania-adr-by-class.csv"
+            ],
+            "how": "Prepared deterministically from Table 1 by scripts/prepare.py and carried in data/."
+          }
+        },
+        { "add": "table_input", "as": "tz_class" },
+        {
+          "note": "Pool acquired HIVDR separately across NNRTI, NRTI, PI, and post-2019 dolutegravir-era INSTI cohorts using the binomial-normal GLMM."
+        },
+        { "add": "pool_estimates", "as": "pool_tz_class" },
+        { "connect": { "from": "tz_class", "to": "pool_tz_class", "port": "studies" } },
+        { "add": "table_output", "as": "tbl_tz_class" },
+        { "connect": { "from": "pool_tz_class", "to": "tbl_tz_class", "port": "table" } },
+        { "add": "chart_output", "as": "chart_tz_class" },
+        { "connect": { "from": "pool_tz_class", "to": "chart_tz_class", "port": "records" } },
+        {
+          "note": "Filter to NNRTI cohorts and test subgroup heterogeneity between Adults and Children."
+        },
+        { "add": "select_rows", "as": "nnrti_only" },
+        { "connect": { "from": "tz_class", "to": "nnrti_only", "port": "records" } },
+        { "add": "pool_estimates", "as": "pool_tz_age" },
+        { "connect": { "from": "nnrti_only", "to": "pool_tz_age", "port": "studies" } },
+        { "add": "table_output", "as": "tbl_tz_age" },
+        { "connect": { "from": "pool_tz_age", "to": "tbl_tz_age", "port": "table" } },
+        { "run": true },
+        {
+          "see": "Pooled Tanzania ADR reaches NNRTI 87.1% (k = 23, I² = 87%) and NRTI 75.8% (k = 24, I² = 88%), vs. PI 5.1% (k = 8) and post-2019 dolutegravir-era INSTI 5.5% (k = 4; between-class Q = 301.31, p < 0.0001). NNRTI ADR is significantly higher in Adults (91.3%, k = 15) than Children (77.8%, k = 8; Q = 6.32, p = 0.0119)."
+        }
+      ]
+    },
+    {
+      "name": "Subnational HIV-1 subtype geography across Tanzania (31 regions)",
+      "steps": [
+        {
+          "note": "Combine Tanzania’s 31 ADM1 regional polygons (geoBoundaries TZA/ADM1, CC BY 4.0) with cohort-level and regional HIV-1 subtype counts from Henerico et al. 2025."
+        },
+        {
+          "source": {
+            "site": "Henerico et al., Viruses 2025 (PMC12390731, CC BY 4.0) & geoBoundaries TZA/ADM1 (CC BY 4.0)",
+            "from": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12390731/",
+            "names": [
+              "tanzania-adr-cohorts.csv",
+              "tanzania-regional-subtypes.csv",
+              "tanzania-31-regions.geojson"
+            ],
+            "how": "Prepared deterministically by scripts/prepare.py and carried in data/ and geo/."
+          }
+        },
+        { "add": "study_area", "as": "tza_area" },
+        { "add": "table_input", "as": "tz_coh_sub" },
+        {
+          "note": "Keep cohorts assigned to one of the 6 named Tanzanian regions and pool HIV-1 Subtype C share by region (cohorts lacking subtype counts and single-cohort Mwanza are handled transparently by pool_estimates)."
+        },
+        { "add": "select_rows", "as": "named_reg" },
+        { "connect": { "from": "tz_coh_sub", "to": "named_reg", "port": "records" } },
+        { "add": "pool_estimates", "as": "pool_sub_c" },
+        { "connect": { "from": "named_reg", "to": "pool_sub_c", "port": "studies" } },
+        { "add": "table_output", "as": "tbl_sub_c" },
+        { "connect": { "from": "pool_sub_c", "to": "tbl_sub_c", "port": "table" } },
+        {
+          "note": "Compute regional Subtype C percentages across the 6 surveyed regions and join them onto all 31 Tanzanian regions so the 25 unsampled regions remain visibly blank rather than interpolated."
+        },
+        { "add": "table_input", "as": "tz_reg_sub" },
+        { "add": "rate", "as": "rate_sub_c" },
+        { "connect": { "from": "tz_reg_sub", "to": "rate_sub_c", "port": "records" } },
+        { "add": "join_table_to_area", "as": "join_sub_c" },
+        { "connect": { "from": "rate_sub_c", "to": "join_sub_c", "port": "records" } },
+        { "connect": { "from": "tza_area", "to": "join_sub_c", "port": "area" } },
+        { "add": "map_output", "as": "map_sub_c" },
+        { "connect": { "from": "join_sub_c", "to": "map_sub_c", "port": "polygons" } },
+        { "connect": { "from": "tza_area", "to": "map_sub_c", "port": "area" } },
+        { "run": true },
+        {
+          "see": "HIV-1 Subtype C follows a sharp north-to-south gradient across Tanzania: Mbeya 53.6% (k = 3), Morogoro 42.8% (k = 3), Dar es Salaam 35.1% (k = 6), Manyara 27.9% (k = 2), and Kilimanjaro 24.2% (k = 5; between-region Q = 31.57, p < 0.0001), while 25 of 31 regions remain unsampled."
+        }
+      ]
+    }
+  ]
+}

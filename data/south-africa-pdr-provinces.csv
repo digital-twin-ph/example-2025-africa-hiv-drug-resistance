@@ -1,0 +1,10 @@
+province,province_code,patients_on_art_pct,assigned_samples,available_sequences,any_sdrm,nnrti_sdrm,nrti_sdrm,pi_sdrm
+Eastern Cape,EC,7.8,26,25,4,4,1,0
+Free State,FS,7.6,25,25,3,3,1,0
+Gauteng,GP,15.8,53,47,3,3,1,0
+KwaZulu-Natal,KZ,38.3,129,121,11,10,3,1
+Limpopo,LP,4.7,16,13,1,1,0,0
+Mpumalanga,MP,8.1,27,27,2,1,1,1
+North West,NW,10.6,36,13,1,1,0,0
+Northern Cape,NC,0.4,1,1,0,0,0,0
+Western Cape,WC,6.7,23,5,0,0,0,0
