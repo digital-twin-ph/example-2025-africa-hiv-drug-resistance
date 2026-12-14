@@ -464,12 +464,30 @@ const wf3 = layoutWorkflow({
       params: {label: 'Logit (+0.5) pooled PDR (inflates rare PI 3.8×)', inputMode: 'table'},
     },
     {
-      id: 'chart_pool_bn', type: 'chart_output', x: 0, y: 0,
+      id: 'bn_pooled', type: 'select_rows', x: 0, y: 0,
+      params: {label: 'Pooled estimates (Binomial-Normal)', keyColumn: 'province', values: ['Pooled, random effects']},
+    },
+    {
+      id: 'logit_pooled', type: 'select_rows', x: 0, y: 0,
+      params: {label: 'Pooled estimates (Logit +0.5)', keyColumn: 'province', values: ['Pooled, random effects']},
+    },
+    {
+      id: 'stack_models', type: 'append_rows', x: 0, y: 0,
       params: {
-        label: 'Binomial-Normal pooled PDR across drug classes',
-        chartTitle: 'South Africa pretreatment HIVDR by drug class (Binomial-Normal GLMM)',
-        subtitle: 'NNRTI 8.30% (CI 5.20–13.01%), NRTI 2.53% (1.06–5.90%), PI 0.72% (0.14–3.60%) across 9 provinces.',
-        sourceNote: 'Steegen et al., PLOS ONE 2016 (PMC5132262, CC BY 4.0); Fieldwork binomial-normal model (lab check 65).',
+        label: 'Stack Binomial-Normal vs. Logit (+0.5) pooled rows',
+        nameSource: true,
+        sourceColumn: 'model',
+        labels: ['Binomial-Normal (exact)', 'Logit (+0.5)'],
+      },
+    },
+    {
+      id: 'chart_compare_models', type: 'chart_output', x: 0, y: 0,
+      params: {
+        label: 'Binomial-Normal vs. Logit (+0.5) pooled PDR',
+        keyColumn: 'drug_class',
+        chartTitle: 'South Africa pooled PDR: Binomial-Normal (exact) vs. Logit (+0.5)',
+        subtitle: 'Adding +0.5 across 7 zero-event PI provinces inflates pooled PI PDR 3.8× (0.72% → 2.73%); Binomial-Normal recovers 0.72%.',
+        sourceNote: 'Steegen et al., PLOS ONE 2016 (PMC5132262, CC BY 4.0); Fieldwork pool_estimates (lab checks 62 & 65).',
       },
     },
   ],
@@ -478,7 +496,11 @@ const wf3 = layoutWorkflow({
     edge('e2', 'za_class', 'pool_logit', 'studies'),
     edge('e3', 'pool_bn', 'tbl_pool_bn', 'table'),
     edge('e4', 'pool_logit', 'tbl_pool_logit', 'table'),
-    edge('e5', 'pool_bn', 'chart_pool_bn', 'records'),
+    edge('e5', 'pool_bn', 'bn_pooled', 'records'),
+    edge('e6', 'pool_logit', 'logit_pooled', 'records'),
+    edge('e7', 'bn_pooled', 'stack_models', 'records'),
+    edge('e8', 'logit_pooled', 'stack_models', 'records_2'),
+    edge('e9', 'stack_models', 'chart_compare_models', 'records'),
   ],
 });
 
@@ -525,6 +547,14 @@ const wf4 = layoutWorkflow({
       },
     },
     {
+      id: 'tz_class_pooled', type: 'select_rows', x: 0, y: 0,
+      params: {label: 'Pooled Tanzania ADR rows by drug class', keyColumn: 'cohort_id', values: ['Pooled, random effects']},
+    },
+    {
+      id: 'tz_age_pooled', type: 'select_rows', x: 0, y: 0,
+      params: {label: 'Pooled Tanzania NNRTI ADR rows by age group', keyColumn: 'cohort_id', values: ['Pooled, random effects']},
+    },
+    {
       id: 'tbl_tz_class', type: 'table_output', x: 0, y: 0,
       params: {label: 'Pooled Tanzania ADR by drug class (NNRTI, NRTI, PI, INSTI)', inputMode: 'table'},
     },
@@ -532,23 +562,37 @@ const wf4 = layoutWorkflow({
       id: 'chart_tz_class', type: 'chart_output', x: 0, y: 0,
       params: {
         label: 'Tanzania acquired HIVDR by drug class',
+        keyColumn: 'drug_class',
         chartTitle: 'Pooled acquired HIVDR in Tanzania: NNRTI 87.1%, NRTI 75.8%, INSTI 5.5%, PI 5.1%',
-        subtitle: 'Back-calculated integer counts from Henerico et al. 2025 Table 1 (between-class Q = 301.3, p < 0.0001).',
-        sourceNote: 'Henerico et al., Viruses 2025 (PMC12390731, CC BY 4.0).',
+        subtitle: 'Binomial-Normal GLMM pooled estimates with 95% CIs (between-class Q = 301.3, p < 0.0001).',
+        sourceNote: 'Henerico et al., Viruses 2025 (PMC12390731, CC BY 4.0); back-calculated from Table 1.',
       },
     },
     {
       id: 'tbl_tz_age', type: 'table_output', x: 0, y: 0,
       params: {label: 'Tanzania NNRTI ADR: Adults (91.3%) vs. Children (77.8%)', inputMode: 'table'},
     },
+    {
+      id: 'chart_tz_age', type: 'chart_output', x: 0, y: 0,
+      params: {
+        label: 'Tanzania NNRTI ADR: Adults vs. Children (95% CIs)',
+        keyColumn: 'age_group',
+        chartTitle: 'Pooled NNRTI acquired HIVDR in Tanzania: Adults (91.3%) vs. Children (77.8%)',
+        subtitle: 'Binomial-Normal GLMM pooled proportions with 95% CIs across 23 cohorts (between-group Q = 6.32, p = 0.0119).',
+        sourceNote: 'Henerico et al., Viruses 2025 (PMC12390731, CC BY 4.0).',
+      },
+    },
   ],
   edges: [
     edge('e1', 'tz_class', 'pool_tz_class', 'studies'),
     edge('e2', 'pool_tz_class', 'tbl_tz_class', 'table'),
-    edge('e3', 'pool_tz_class', 'chart_tz_class', 'records'),
-    edge('e4', 'tz_class', 'nnrti_only', 'records'),
-    edge('e5', 'nnrti_only', 'pool_tz_age', 'studies'),
-    edge('e6', 'pool_tz_age', 'tbl_tz_age', 'table'),
+    edge('e3', 'pool_tz_class', 'tz_class_pooled', 'records'),
+    edge('e4', 'tz_class_pooled', 'chart_tz_class', 'records'),
+    edge('e5', 'tz_class', 'nnrti_only', 'records'),
+    edge('e6', 'nnrti_only', 'pool_tz_age', 'studies'),
+    edge('e7', 'pool_tz_age', 'tbl_tz_age', 'table'),
+    edge('e8', 'pool_tz_age', 'tz_age_pooled', 'records'),
+    edge('e9', 'tz_age_pooled', 'chart_tz_age', 'records'),
   ],
 });
 
@@ -616,6 +660,20 @@ const wf5 = layoutWorkflow({
       },
     },
     {
+      id: 'sub_c_pooled', type: 'select_rows', x: 0, y: 0,
+      params: {label: 'Pooled Subtype C rows by region', keyColumn: 'cohort_id', values: ['Pooled, random effects']},
+    },
+    {
+      id: 'chart_sub_c', type: 'chart_output', x: 0, y: 0,
+      params: {
+        label: 'Pooled Subtype C share across 5 Tanzanian regions',
+        keyColumn: 'region',
+        chartTitle: 'HIV-1 Subtype C gradient across Tanzania: Mbeya 53.6% down to Kilimanjaro 24.2%',
+        subtitle: 'Random-effects pooled Subtype C proportions with 95% CIs (between-region Q = 31.57, p < 0.0001; Mwanza k = 1 not pooled).',
+        sourceNote: 'Henerico et al., Viruses 2025 (PMC12390731, CC BY 4.0).',
+      },
+    },
+    {
       id: 'tbl_sub_c', type: 'table_output', x: 0, y: 0,
       params: {label: 'Pooled Subtype C share by region (Q = 31.6, p < 0.0001)', inputMode: 'table'},
     },
@@ -624,11 +682,13 @@ const wf5 = layoutWorkflow({
     edge('e1', 'tz_coh_sub', 'named_reg', 'records'),
     edge('e2', 'named_reg', 'pool_sub_c', 'studies'),
     edge('e3', 'pool_sub_c', 'tbl_sub_c', 'table'),
-    edge('e4', 'tz_reg_sub', 'rate_sub_c', 'records'),
-    edge('e5', 'rate_sub_c', 'join_sub_c', 'records'),
-    edge('e6', 'tza_area', 'join_sub_c', 'area'),
-    edge('e7', 'join_sub_c', 'map_sub_c', 'polygons'),
-    edge('e8', 'tza_area', 'map_sub_c', 'area'),
+    edge('e4', 'pool_sub_c', 'sub_c_pooled', 'records'),
+    edge('e5', 'sub_c_pooled', 'chart_sub_c', 'records'),
+    edge('e6', 'tz_reg_sub', 'rate_sub_c', 'records'),
+    edge('e7', 'rate_sub_c', 'join_sub_c', 'records'),
+    edge('e8', 'tza_area', 'join_sub_c', 'area'),
+    edge('e9', 'join_sub_c', 'map_sub_c', 'polygons'),
+    edge('e10', 'tza_area', 'map_sub_c', 'area'),
   ],
 });
 
@@ -681,27 +741,17 @@ async function loadDiagram(filename, alt, caption) {
 
 const imgMentalModel = await loadDiagram(
   '01-hivdr-mental-model-five-parts.png',
-  'Problem decomposition card showing three open evidence inputs (277 South Africa isolates from Steegen 2016 plus GenBank KT892975-KT893251, 25 Tanzania ADR cohorts from Henerico 2025, and 40 ADM1 boundaries from geoBoundaries) branching into five focused workflows: 1. Where did PDR cross WHO 10% threshold; 2. Which mutations drive pretreatment DR (K103N 16/25); 3. Why zero-event strata break pooling (logit + 0.5 inflates PI PDR from 0.72% to 2.73%); 4. How high is acquired DR in Tanzania (NNRTI 87.1%, INSTI 5.5%); 5. Does viral subtype vary within a country (Tanzania Subtype C 53.6% in Mbeya vs. 24.2% in Kilimanjaro).',
+  'Problem decomposition card showing three open evidence inputs (277 South Africa isolates from Steegen 2016 plus GenBank KT892975-KT893251, 25 Tanzania ADR cohorts from Henerico 2025, and 40 ADM1 boundaries from geoBoundaries) branching into five focused workflows where every data graph is generated live by Fieldwork.',
   'Breaking one HIV drug resistance synthesis into five smaller, auditable workflows that strictly separate pretreatment from acquired resistance.'
 );
 const imgPdrAdr = await loadDiagram(
-  '02-pdr-vs-adr-two-worlds.png',
-  'Two-panel comparison contrasting Pretreatment Drug Resistance (PDR) in South Africa initiating patients (NNRTI 8.3%, NRTI 2.5%, PI 0.7% across 9 provinces, n=277) against Acquired Drug Resistance (ADR) in Tanzania failing patients (NNRTI 87.1% across 23 cohorts, NRTI 75.8% across 24 cohorts, INSTI 5.5% across 4 dolutegravir-era cohorts, PI 5.1% across 8 cohorts), separated by a red warning banner noting a 10.5-fold difference in NNRTI resistance and that PDR and ADR must never be pooled together.',
-  'Pretreatment and acquired HIV drug resistance measure different stages of antiretroviral care and differ more than tenfold for NNRTIs.'
-);
-const imgWhoThreshold = await loadDiagram(
-  '03-who-threshold-and-small-denominators.png',
-  'Horizontal bar chart of NNRTI pretreatment drug resistance across all nine South African provinces plotted against a dashed vertical WHO 10% action threshold line: Eastern Cape 16.0% (4/25) and Free State 12.0% (3/25) exceed 10%; KwaZulu-Natal 8.3% (10/121), Limpopo 7.7% (1/13), North West 7.7% (1/13, 36% sequenced), and Gauteng 6.4% (3/47) sit between 5% and 10%; Mpumalanga 3.7% (1/27) is below 5%; Western Cape 0.0% (0/5, CI 0-48.9%, 22% sequenced) and Northern Cape 0.0% (0/1, CI 0-83.3%) are flagged as sparse denominators.',
-  'Reading WHO’s 10% NNRTI action threshold alongside sample size prevents mistaking tiny zero-event provinces for low risk.'
-);
-const imgZeroEvents = await loadDiagram(
-  '04-zero-events-logit-vs-binomial-normal.png',
-  'Grouped horizontal comparison chart showing Binomial-Normal GLMM versus Logit (+0.5 continuity correction) pooled pretreatment resistance across South Africa’s 9 provinces: NNRTI 8.30% vs. 9.13% (2 zero provinces), NRTI 2.53% vs. 3.52% (4 zero provinces), and PI highlighted in red at 0.72% vs. 2.73% (3.8-fold inflation across 7 zero-event provinces), with a callout explaining how adding 0.5 to 0/1 in Northern Cape turns 0% into 25%.',
-  'Why Experiment 245 built the binomial-normal model: adding 0.5 to zero-event provinces inflates rare PI resistance nearly fourfold.'
+  '02-pdr-vs-adr-clinical-framework.png',
+  'Conceptual clinical and surveillance comparison contrasting Pretreatment Drug Resistance (people initiating or re-initiating ART, measuring transmitted resistance and prior exposure, guiding WHO 10% national first-line switch rules, Workflows 1-3) against Acquired Drug Resistance (people already on ART with virological failure, measuring in-host evolutionary selection under drug pressure, guiding second-line switches and dolutegravir surveillance, Workflows 4-5), separated by a red barrier warning never to pool PDR and ADR into one combined estimate.',
+  'Pretreatment and acquired HIV drug resistance sample two distinct clinical populations and must stay in separate workflows.'
 );
 const imgGuardrails = await loadDiagram(
-  '05-four-hivdr-guardrails.png',
-  'Four-card checklist contrasting pitfalls against reality in HIV drug resistance genomic epidemiology: 1. Never pool pretreatment (8.3%) with acquired (87.1%) resistance; 2. Zero detected in a small sample (0/5 Western Cape, 0/1 Northern Cape) does not mean zero risk; 3. Audit virological failure cutoffs (50 to 1000 copies/mL), back-calculated percentages, and upstream table typos (participants 31 vs. genotyped 185); 4. Preserve privacy, remember genetic closeness cannot prove transmission direction, and mask DRM sites before molecular clustering.',
+  '03-four-hivdr-guardrails.png',
+  'Four-card checklist of epistemic guardrails for HIV drug resistance genomics: 1. Never pool Pretreatment (PDR) with Acquired (ADR); 2. Audit denominators before reading 0% or blank regions; 3. Never infer transmission clusters from shared drug-resistance mutation sites (K103N, M184V, K65R) because convergent drug selection mimics clustering, and genetic closeness never proves transmission direction; 4. Flag back-calculated counts, viral-load failure cutoffs (50 to 1,000 copies/mL), and upstream table typos explicitly in provenance.',
   'Four plain-language guardrails for reading any HIV drug resistance map, sequence table, or pooled meta-analysis.'
 );
 
@@ -715,7 +765,7 @@ const publication = {
     'HIV drug resistance is actually **two different epidemiologic worlds**. People *starting* antiretroviral therapy (pretreatment drug resistance, **PDR**) carry transmitted or prior-exposure mutations at single-digit to low-double-digit rates — where **WHO’s 10% NNRTI threshold** triggers a national switch in first-line regimens. People *failing* antiretroviral therapy (acquired drug resistance, **ADR**) carry mutations selected inside the body under drug pressure — often exceeding **80%** for older NNRTIs.',
     '**Our mental model: break one complex HIVDR synthesis into five smaller, auditable workflows** built from three completely open, redistributable datasets (**277** South African HIV-1 *pol* sequences in NCBI GenBank `KT892975–KT893251` reconciled 1-to-1 with Steegen et al. 2016 across all 9 provinces; **25** Tanzanian ADR and subtype cohorts from Henerico et al. 2025 spanning 2004–2021; and clean **geoBoundaries** polygons):',
     '1. **Where did pretreatment resistance cross WHO’s 10% action line?** Map provincial NNRTI PDR and sequencing completion across South Africa’s 9 provinces with exact 95% confidence intervals.\n2. **Which specific mutations drive pretreatment resistance?** Trace the 277 GenBank isolates over time and inspect the 25 resistant mutation profiles (`K103N`, `K65R`, `M184V`).\n3. **Why do zero-event provinces break naive pooling?** Compare Fieldwork’s **binomial-normal GLMM** directly against continuity-corrected **logit (+0.5)** across rare drug classes.\n4. **How high is acquired resistance — and what changed in the dolutegravir era?** Pool 25 Tanzanian ADR cohorts by drug class (`NNRTI`, `NRTI`, `PI`, `INSTI`) and age (`Adults` vs. `Children`).\n5. **Does viral subtype vary inside one country?** Map regional HIV-1 Subtype C across Tanzania’s 31 regions and contrast it with South Africa’s 98.2% Subtype C dominance.',
-    'Scroll through the eight chapters below, then continue into **Explore** for five plain-language mental-model diagrams (click any diagram or press **View larger** to inspect full width).',
+    'Scroll through the ten live chapters below — every single data graph and map is computed directly from the bundled open datasets by the five Fieldwork workflows — then continue into **Explore** for three plain-language conceptual mental-model diagrams (click any diagram or press **View larger** to inspect full width).',
   ].join('\n\n'),
   'role:conclusion': [
     'Answering all four HIV program questions from Experiment 245 through five separate workflows yields a picture that is both clinically actionable and statistically honest:',
@@ -760,10 +810,18 @@ const notes = [
     about: 'map_nnrti',
   },
   {
+    kind: 'authored', id: 'ch2b-nnrti-ci', section: 'Results', fn: 'verification',
+    text: [
+      '**Reading WHO’s 10% action line beside exact 95% confidence intervals (Part 1c):** The live interval chart above is computed directly by Workflow 1’s `rate` step (`nnrti_ci`) with exact Clopper-Pearson 95% intervals across all nine provinces.',
+      'Eastern Cape (**16.0%**, 4/25) and Free State (**12.0%**, 3/25) sit above WHO’s 10% action line, while KwaZulu-Natal (**8.3%**, 10/121) has the narrowest interval because it contributed 44% of all sequences. Look at the bottom two rows: **0%** in Western Cape (`0/5`, 21.7% completion) stretches up to **48.9%**, and **0%** in Northern Cape (`0/1`) stretches up to **83.3%** — proving visually why tiny denominators can never be read as proof of low risk.',
+    ].join('\n\n'),
+    about: 'chart_nnrti_ci',
+  },
+  {
     kind: 'authored', id: 'ch3-timeline', section: 'Results', fn: 'finding',
     text: [
       '**Exact daily collection dates from 277 public GenBank sequences (Part 2a):** Because every accession in `KT892975–KT893251` carries an exact daily collection date (March 2013 through October 2014) and a province-coded isolate ID, Workflow 2 reconstructs the monthly surveillance curve of sequenced isolates split by whether any surveillance drug resistance mutation (SDRM) was detected.',
-      'All 277 isolates were also subtyped in GenBank: **272 of 277 (98.2%)** were **HIV-1 Subtype C**, alongside single isolates of Subtype B, Subtype D, CRF02_AG, A1-C, and A2-C recombinants. That near-uniform Subtype C background contrasts sharply with Tanzania’s multi-subtype mosaic in Chapter 8.',
+      'All 277 isolates were also subtyped in GenBank: **272 of 277 (98.2%)** were **HIV-1 Subtype C**, alongside single isolates of Subtype B, Subtype D, CRF02_AG, A1-C, and A2-C recombinants. That near-uniform Subtype C background contrasts sharply with Tanzania’s multi-subtype mosaic in Part 5.',
     ].join('\n\n'),
     about: 'chart_iso_time',
   },
@@ -780,16 +838,16 @@ const notes = [
     kind: 'authored', id: 'ch5-zero-events', section: 'Results', fn: 'method',
     text: [
       '**Why zero-event strata break naive meta-analysis (Part 3):** Rare drug classes — like protease inhibitors (PI) in South Africa or integrase inhibitors (dolutegravir) in new rollouts — routinely produce many **zero-event** provinces or studies.',
-      'Workflow 3 runs Fieldwork’s `pool_estimates` twice side by side on the exact same 9-province South Africa table:\n- **Binomial-Normal GLMM (exact binomial likelihood, chart above):** **NNRTI 8.30%** (95% CI 5.20–13.01%), **NRTI 2.53%** (1.06–5.90%), and **PI 0.72%** (0.14–3.60%) — matching the exact 2/277 crude PI rate without distortion.\n- **Logit with +0.5 continuity correction:** Because **7 of 9 provinces** had zero PI events (including `0/1` in Northern Cape and `0/5` in Western Cape), adding `+0.5` turns `0/1` into `25%` and inflates the pooled PI estimate nearly **3.8-fold to 2.73%** (CI 1.01–7.14%).',
-      'This is the exact empirical reason **Experiment 245** added the binomial-normal model (`lab check 65`) to Fieldwork.',
+      'Workflow 3 runs Fieldwork’s `pool_estimates` twice on the exact same 9-province South Africa table, filters each to its pooled rows, and stacks them live with `append_rows` into the side-by-side comparison chart above:\n- **Binomial-Normal GLMM (exact binomial likelihood, no +0.5):** **NNRTI 8.30%** (95% CI 5.20–13.01%), **NRTI 2.53%** (1.06–5.90%), and **PI 0.72%** (0.14–3.60%) — matching the exact 2/277 crude PI rate without distortion.\n- **Logit with +0.5 continuity correction:** Because **7 of 9 provinces** had zero PI events (including `0/1` in Northern Cape and `0/5` in Western Cape), adding `+0.5` turns `0/1` into `25%` and inflates the pooled PI estimate nearly **3.8-fold to 2.73%** (CI 1.01–7.14%).',
+      'This live workflow comparison reproduces the exact empirical reason **Experiment 245** added the binomial-normal model (`lab check 65`) to Fieldwork.',
     ].join('\n\n'),
-    about: 'chart_pool_bn',
+    about: 'chart_compare_models',
   },
   {
     kind: 'authored', id: 'ch6-tz-adr', section: 'Results', fn: 'finding',
     text: [
       '**Entering a different world: Acquired HIVDR in Tanzania (Part 4a):** Now we switch from patients *starting* ART to **25 Tanzanian cohorts (2004–2021)** of patients experiencing **virological failure on ART** (Henerico et al., *Viruses* 2025). Because PDR and ADR measure completely different clinical stages, they sit in separate workflows and are never pooled together.',
-      'Using Fieldwork’s binomial-normal model across drug classes (chart above), acquired resistance splits sharply across a **301.3 between-class Cochran’s Q (p < 0.0001)**:\n- **NNRTI ADR:** **87.1%** (95% CI 80.1–91.9%, I² = 87%, *k* = 23 cohorts) — **10.5× higher** than South Africa’s pretreatment NNRTI rate.\n- **NRTI ADR:** **75.8%** (95% CI 67.1–82.8%, I² = 88%, *k* = 24).\n- **INSTI ADR (2019+ dolutegravir era):** **5.5%** (95% CI 2.4–12.0%, I² = 0%, *k* = 4).\n- **PI ADR:** **5.1%** (95% CI 2.6–9.6%, I² = 54%, *k* = 8).',
+      'Using Fieldwork’s binomial-normal model across drug classes (live pooled chart above), acquired resistance splits sharply across a **301.3 between-class Cochran’s Q (p < 0.0001)**:\n- **NNRTI ADR:** **87.1%** (95% CI 80.1–91.9%, I² = 87%, *k* = 23 cohorts) — **10.5× higher** than South Africa’s pretreatment NNRTI rate.\n- **NRTI ADR:** **75.8%** (95% CI 67.1–82.8%, I² = 88%, *k* = 24).\n- **INSTI ADR (2019+ dolutegravir era):** **5.5%** (95% CI 2.4–12.0%, I² = 0%, *k* = 4).\n- **PI ADR:** **5.1%** (95% CI 2.6–9.6%, I² = 54%, *k* = 8).',
       'Look at the policy-era story: sky-high 76–87% acquired NRTI/NNRTI failure drove Tanzania’s 2019 transition to tenofovir/lamivudine/dolutegravir (TLD), shifting genomic surveillance toward early detection of rare **5.5% INSTI resistance**.',
     ].join('\n\n'),
     about: 'chart_tz_class',
@@ -797,59 +855,50 @@ const notes = [
   {
     kind: 'authored', id: 'ch7-tz-age', section: 'Results', fn: 'finding',
     text: [
-      '**Adults vs. children — and why assay cutoffs & source audits matter (Part 4b):** Stratifying Tanzania’s 23 NNRTI ADR cohorts by age group (table above) uncovers a statistically significant gap: **Adults averaged 91.3% NNRTI ADR** (95% CI 82.4–95.9%, *k* = 15) versus **77.8% in Children** (95% CI 67.5–85.5%, *k* = 8; between-group **Q = 6.32, p = 0.0119**).',
+      '**Adults vs. children — and why assay cutoffs & source audits matter (Part 4b):** Stratifying Tanzania’s 23 NNRTI ADR cohorts by age group (live pooled chart above; full cohort rows in `tbl_tz_age`) uncovers a statistically significant gap: **Adults averaged 91.3% NNRTI ADR** (95% CI 82.4–95.9%, *k* = 15) versus **77.8% in Children** (95% CI 67.5–85.5%, *k* = 8; between-group **Q = 6.32, p = 0.0119**).',
       'Yet high heterogeneity within both groups (I² = 89% in adults, 60% in children) reflects real methodological differences recorded in `data/tanzania-adr-cohorts.csv`: cohorts defined virological failure using **four different viral-load cutoffs** (`50`, `200`, `400`, and `1,000` copies/mL), and Table 1 printed rounded percentages alongside an upstream typo in Crowell et al. (`participants = 31` vs. `genotyped = 185`). Auditing source tables before trusting pooled intervals is non-negotiable.',
     ].join('\n\n'),
-    about: 'tbl_tz_age',
+    about: 'chart_tz_age',
+  },
+  {
+    kind: 'authored', id: 'ch8a-tz-subtypes-chart', section: 'Results', fn: 'finding',
+    text: [
+      '**Regional HIV-1 Subtype C pooled estimates across Tanzania (Part 5a):** Unlike South Africa — where 98.2% of our 277 GenBank sequences were Subtype C — Tanzania sits at a major East/Southern African HIV-1 subtype crossroads.',
+      'Workflow 5 pools Subtype C share across each surveyed region with at least two cohorts (**between-region Q = 31.57 on 4 df, p < 0.0001**, live chart above): **Mbeya** in the Southern Highlands averaged **53.6% Subtype C** (CI 41.0–65.8%), **Morogoro** **42.8%**, **Dar es Salaam** **35.1%**, **Manyara** **27.9%**, and northern **Kilimanjaro** **24.2%** (single-cohort Mwanza is reported transparently without pooling).',
+    ].join('\n\n'),
+    about: 'chart_sub_c',
   },
   {
     kind: 'authored', id: 'ch8-tz-subtypes', section: 'Results', fn: 'finding',
     text: [
-      '**Subnational viral subtype geography across Tanzania (Part 5):** Unlike South Africa — where 98.2% of our 277 GenBank sequences were Subtype C — Tanzania sits at a major East/Southern African HIV-1 subtype crossroads.',
-      'Look at the right-hand choropleth across Tanzania’s **31 regions** and Workflow 5’s regional pooling (**between-region Q = 31.57 on 4 df, p < 0.0001**): **Mbeya** in the Southern Highlands (bordering Subtype C–dominant Malawi and Zambia) averaged **53.6% Subtype C** (CI 41.0–65.8%), **Morogoro** **42.8%**, and **Dar es Salaam** **35.1%**, falling to **24.2%** in northern **Kilimanjaro** (where Subtype A1 and D share the epidemic).',
-      'Equally striking is all the unshaded territory on the map: **25 of Tanzania’s 31 regions** had zero regional cohorts in the 2025 review — reminding us once again that blank polygons reflect **surveillance coverage gaps**, not absence of HIV.',
+      '**Mapping Tanzania’s subtype gradient — and its 25 unsampled regions (Part 5b):** Putting those regional Subtype C shares onto Tanzania’s **31 administrative regions** makes both geography and surveillance coverage immediately visible.',
+      'Southern Mbeya borders Subtype C–dominant Malawi and Zambia, while northern Kilimanjaro mixes Subtype A1, Subtype D, and recombinants. Equally striking is all the unshaded territory on the right-hand map: **25 of Tanzania’s 31 regions** had zero regional cohorts in the 2025 review — reminding us once again that blank polygons reflect **surveillance coverage gaps**, not absence of HIV.',
     ].join('\n\n'),
     about: 'map_sub_c',
   },
 
-  // --- 5 EXPLORE STOPS (each with bespoke 580px portrait diagram + targeted map zoom) ---
+  // --- 3 CONCEPTUAL EXPLORE STOPS (pure mental-model diagrams; all data charts are live above) ---
   {
     kind: 'authored', id: 'explore-mental-model', section: 'Methods', fn: 'rationale',
     text: [
       '**1. The Mental Model: Breaking One HIVDR Synthesis into Five Parts**',
-      'Multi-country HIV drug resistance reviews easily become overwhelming when drug classes, treatment stages, mutation names, and meta-analysis models collide in a single table. The diagram below shows how this entire Story Map decomposes three open inputs into five clean, auditable Fieldwork workflows — answering all four Experiment 245 program questions without ever pooling incompatible cohorts.',
+      'Multi-country HIV drug resistance reviews easily become overwhelming when drug classes, treatment stages, mutation names, and meta-analysis models collide in a single table. The conceptual map below shows how this Story Map decomposes three open inputs into five clean, auditable Fieldwork workflows — with every data graph computed live from the bundled datasets.',
     ].join('\n\n'),
     image: imgMentalModel,
   },
   {
     kind: 'authored', id: 'explore-pdr-adr', section: 'Discussion', fn: 'finding',
     text: [
-      '**2. Two Different Worlds: Pretreatment (PDR) vs. Acquired (ADR)**',
-      'The map on the right is centered on **Dar es Salaam, Tanzania** (6 ADR cohorts, 35.1% Subtype C). Compare the two panels below: pretreatment NNRTI resistance in South Africa was **8.3%**, whereas acquired NNRTI resistance among failing patients in Tanzania was **87.1%** — a **10.5-fold gap**. Any dashboard or review that lumps ART-naive and failing-ART genotypes into one combined percentage destroys both policy signals.',
+      '**2. Clinical & Surveillance Framework: Pretreatment (PDR) vs. Acquired (ADR)**',
+      'The map zooms to **Dar es Salaam and Morogoro** (9 combined ADR cohorts in Henerico et al. 2025). Keep this conceptual boundary beside every resistance review: ART-initiating patients (Workflows 1–3) and ART-failing patients (Workflows 4–5) measure different biological processes and answer different policy decisions, so they must never be pooled into one average.',
     ].join('\n\n'),
     image: imgPdrAdr,
   },
   {
-    kind: 'authored', id: 'explore-who-threshold', section: 'Methods', fn: 'verification',
-    text: [
-      '**3. WHO’s 10% Action Line Meets Small Denominators (Mbeya vs. South Africa)**',
-      'The map zooms to **Mbeya** in southern Tanzania (53.6% Subtype C — the gateway toward Southern Africa’s Subtype C epidemic). The diagram below returns to South Africa’s 9-province PDR survey to show why executable policy rules must always be read beside sample size: **Eastern Cape (4/25 = 16.0%)** and **Free State (3/25 = 12.0%)** crossed WHO’s 10% NNRTI line, whereas **Western Cape (0/5, 21.7% completion)** and **Northern Cape (0/1)** cannot rule out 49–83% resistance.',
-    ].join('\n\n'),
-    image: imgWhoThreshold,
-  },
-  {
-    kind: 'authored', id: 'explore-zero-events', section: 'Methods', fn: 'method',
-    text: [
-      '**4. Why Zero-Event Strata Break Naive Pooling (Kilimanjaro & Rare Drug Classes)**',
-      'The map zooms to **Kilimanjaro** in northern Tanzania (24.2% Subtype C, 5 ADR cohorts). Whenever surveillance monitors a rare resistance class — protease inhibitors in pretreatment surveys, or emerging dolutegravir/INSTI resistance in the TLD era — many strata report **zero events**. As the diagram below proves directly on South Africa’s 9 provinces, adding `+0.5` to zero cells inflates pooled PI PDR nearly **4× (0.72% → 2.73%)**, which is why Fieldwork’s **binomial-normal GLMM** is the right default.',
-    ].join('\n\n'),
-    image: imgZeroEvents,
-  },
-  {
     kind: 'authored', id: 'explore-guardrails', section: 'Discussion', fn: 'limitation',
     text: [
-      '**5. Four Guardrails — Plus Tanzania’s Unsampled Regions**',
-      'Our final stop pulls back across **all 31 regions of Tanzania**, where 25 regions remain unshaded for regional subtype cohorts. Keep the four visual guardrails below as a pocket checklist for any HIV drug resistance investigation: separate PDR from ADR, respect small-sample uncertainty, audit cutoffs and source-table typos, and protect participant privacy while masking convergent DRM sites before any sequence clustering.',
+      '**3. Four Guardrails — Plus Tanzania’s 25 Unsampled Regions**',
+      'Pulling back across **all 31 regions of Tanzania** keeps the 25 unshaded surveillance gaps in view. Keep these four conceptual guardrails as a pocket checklist for any HIV drug resistance investigation: separate PDR from ADR, respect small-sample uncertainty and blank polygons, mask convergent DRM sites before any molecular clustering, and flag back-calculated counts, assay cutoffs, and upstream table typos explicitly.',
     ].join('\n\n'),
     image: imgGuardrails,
   },
@@ -861,42 +910,40 @@ if (checkedNotes.notes.length !== notes.length) {
   throw new Error(`readNotes dropped ${notes.length - checkedNotes.notes.length} note(s)!`);
 }
 
-// Chronologically ordered timeline strip dates (Part 1a -> Part 2a -> Part 4a -> Part 5)
+// Chronologically ordered timeline strip dates (Part 1a -> Part 2a -> Part 4a -> Part 5b)
 const story = {
   marks: [
     {id: 'ch1-comp', workflow: 'africa-hiv-drug-resistance-2025/w1', node: 'map_comp', title: 'Part 1a · Denominator funnel: sequencing completion across South Africa', note: 'ch1-comp', date: '2013-03-01', dateEnd: '2014-10-31', view: {lat: -29.0, lng: 24.5, zoom: 5}},
     {id: 'ch2-nnrti-map', workflow: 'africa-hiv-drug-resistance-2025/w1', node: 'map_nnrti', title: 'Part 1b · Where pretreatment NNRTI resistance crossed WHO’s 10% line', note: 'ch2-nnrti-map', view: {lat: -29.0, lng: 24.5, zoom: 5}},
+    {id: 'ch2b-nnrti-ci', workflow: 'africa-hiv-drug-resistance-2025/w1', node: 'chart_nnrti_ci', title: 'Part 1c · Small denominators: exact 95% confidence intervals across 9 provinces', note: 'ch2b-nnrti-ci'},
     {id: 'ch3-timeline', workflow: 'africa-hiv-drug-resistance-2025/w2', node: 'chart_iso_time', title: 'Part 2a · Monthly collection timeline of 277 GenBank HIV-1 pol isolates', note: 'ch3-timeline', date: '2013-06-01', dateEnd: '2014-07-31'},
     {id: 'ch4-k103n', workflow: 'africa-hiv-drug-resistance-2025/w2', node: 'chart_k103n', title: 'Part 2b · K103N dominance and dual-class resistance profiles', note: 'ch4-k103n'},
-    {id: 'ch5-zero-events', workflow: 'africa-hiv-drug-resistance-2025/w3', node: 'chart_pool_bn', title: 'Part 3 · Why zero-event strata break naive pooling (Binomial-Normal vs. Logit)', note: 'ch5-zero-events'},
+    {id: 'ch5-zero-events', workflow: 'africa-hiv-drug-resistance-2025/w3', node: 'chart_compare_models', title: 'Part 3 · Live comparison: Binomial-Normal vs. Logit (+0.5) on zero-event strata', note: 'ch5-zero-events'},
     {id: 'ch6-tz-adr', workflow: 'africa-hiv-drug-resistance-2025/w4', node: 'chart_tz_class', title: 'Part 4a · Acquired HIVDR in Tanzania: NNRTI 87.1% vs. DTG-era INSTI 5.5%', note: 'ch6-tz-adr', date: '2019-01-01', dateEnd: '2021-12-31'},
-    {id: 'ch7-tz-age', workflow: 'africa-hiv-drug-resistance-2025/w4', node: 'tbl_tz_age', title: 'Part 4b · Adults vs. children, assay cutoffs, and upstream table audits', note: 'ch7-tz-age'},
-    {id: 'ch8-tz-subtypes', workflow: 'africa-hiv-drug-resistance-2025/w5', node: 'map_sub_c', title: 'Part 5 · Subnational HIV-1 Subtype C geography across Tanzania', note: 'ch8-tz-subtypes', date: '2025-08-01', dateEnd: '2025-08-31', view: {lat: -6.3, lng: 35.0, zoom: 6}},
+    {id: 'ch7-tz-age', workflow: 'africa-hiv-drug-resistance-2025/w4', node: 'chart_tz_age', title: 'Part 4b · Adults (91.3%) vs. Children (77.8%) and source-table audits', note: 'ch7-tz-age'},
+    {id: 'ch8a-tz-subtypes-chart', workflow: 'africa-hiv-drug-resistance-2025/w5', node: 'chart_sub_c', title: 'Part 5a · Pooled HIV-1 Subtype C share across 5 Tanzanian regions', note: 'ch8a-tz-subtypes-chart'},
+    {id: 'ch8-tz-subtypes', workflow: 'africa-hiv-drug-resistance-2025/w5', node: 'map_sub_c', title: 'Part 5b · Mapping Tanzania’s Subtype C gradient and 25 unsampled regions', note: 'ch8-tz-subtypes', date: '2025-08-01', dateEnd: '2025-08-31', view: {lat: -6.3, lng: 35.0, zoom: 6}},
   ],
   explore: {
     notes: [
       'explore-mental-model',
       'explore-pdr-adr',
-      'explore-who-threshold',
-      'explore-zero-events',
       'explore-guardrails',
     ],
     views: {
       'explore-mental-model': {lat: -6.30, lng: 35.00, zoom: 6},
-      'explore-pdr-adr': {lat: -6.82, lng: 39.27, zoom: 9},
-      'explore-who-threshold': {lat: -8.90, lng: 33.45, zoom: 8},
-      'explore-zero-events': {lat: -3.35, lng: 37.34, zoom: 8},
+      'explore-pdr-adr': {lat: -6.82, lng: 38.40, zoom: 7},
       'explore-guardrails': {lat: -6.30, lng: 35.00, zoom: 6},
     },
   },
 };
 
 const validStory = readStory(story, workflows.map(w => w.key));
-if (!validStory || validStory.marks.length !== 8 || validStory.explore?.notes.length !== 5) {
+if (!validStory || validStory.marks.length !== 10 || validStory.explore?.notes.length !== 3) {
   throw new Error('Story failed readStory validation!');
 }
 
-const now = '2026-12-13T16:40:00.000Z';
+const now = '2026-12-13T19:15:00.000Z';
 const project = {
   schema: 'fieldwork/project/2',
   id: 'africa-hiv-drug-resistance-2025',
@@ -914,7 +961,7 @@ const project = {
 const validatedProject = validateProject(project);
 if (validatedProject.notes?.length !== notes.length) throw new Error('validateProject dropped notes!');
 if (Object.keys(validatedProject.publication ?? {}).length !== Object.keys(publication).length) throw new Error('validateProject dropped publication keys!');
-if (validatedProject.story?.marks?.length !== 8 || validatedProject.story?.explore?.notes?.length !== 5) throw new Error('validateProject dropped story items!');
+if (validatedProject.story?.marks?.length !== 10 || validatedProject.story?.explore?.notes?.length !== 3) throw new Error('validateProject dropped story items!');
 
 const doc = projectDocument(validatedProject, workflows.map(({key, wf}) => {
   const copy = structuredClone(wf);
@@ -934,7 +981,7 @@ const decompressed = JSON.parse(gunzipSync(readFileSync(outPath)).toString('utf8
 const readBack = readProjectDocument(decompressed);
 const projectBack = validateProject(readBack.project);
 if (readBack.workflows.length !== 5) throw new Error('Expected 5 workflows on readBack');
-if (Object.keys(readBack.images ?? {}).length !== 5) throw new Error('Expected 5 images on readBack');
+if (Object.keys(readBack.images ?? {}).length !== 3) throw new Error('Expected 3 images on readBack');
 if (projectBack.notes?.length !== notes.length) throw new Error('Round-trip lost notes!');
 for (let i = 0; i < readBack.workflows.length; i++) {
   const hydrated = workflowOfProject(readBack, i);
@@ -944,4 +991,4 @@ for (let i = 0; i < readBack.workflows.length; i++) {
     throw new Error(`Round-trip workflow ${i + 1} failed execution!`);
   }
 }
-console.log(`Round-trip verified: validateProject OK (${Object.keys(projectBack.publication).length} publication parts, ${projectBack.notes.length} notes, 5 diagrams, ${projectBack.story.marks.length} chapters, ${projectBack.story.explore.notes.length} Explore stops); 5/5 hydrated workflows executed cleanly.`);
+console.log(`Round-trip verified: validateProject OK (${Object.keys(projectBack.publication).length} publication parts, ${projectBack.notes.length} notes, 3 diagrams, ${projectBack.story.marks.length} chapters, ${projectBack.story.explore.notes.length} Explore stops); 5/5 hydrated workflows executed cleanly.`);

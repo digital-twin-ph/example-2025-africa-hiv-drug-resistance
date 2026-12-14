@@ -144,11 +144,21 @@
         { "connect": { "from": "pool_bn", "to": "tbl_pool_bn", "port": "table" } },
         { "add": "table_output", "as": "tbl_pool_logit" },
         { "connect": { "from": "pool_logit", "to": "tbl_pool_logit", "port": "table" } },
-        { "add": "chart_output", "as": "chart_pool_bn" },
-        { "connect": { "from": "pool_bn", "to": "chart_pool_bn", "port": "records" } },
+        {
+          "note": "Filter each pooled output to its 'Pooled, random effects' rows, stack both models via append_rows with a model column, and chart all six pooled estimates with 95% confidence intervals side by side."
+        },
+        { "add": "select_rows", "as": "bn_pooled" },
+        { "connect": { "from": "pool_bn", "to": "bn_pooled", "port": "records" } },
+        { "add": "select_rows", "as": "logit_pooled" },
+        { "connect": { "from": "pool_logit", "to": "logit_pooled", "port": "records" } },
+        { "add": "append_rows", "as": "stack_models" },
+        { "connect": { "from": "bn_pooled", "to": "stack_models", "port": "records" } },
+        { "connect": { "from": "logit_pooled", "to": "stack_models", "port": "records_2" } },
+        { "add": "chart_output", "as": "chart_compare_models" },
+        { "connect": { "from": "stack_models", "to": "chart_compare_models", "port": "records" } },
         { "run": true },
         {
-          "see": "Binomial-Normal recovers NNRTI 8.3% (5.2–13.0%), NRTI 2.5% (1.1–5.9%), and PI 0.7% (0.1–3.6%; Q = 17.17, p = 0.0002) matching the exact 2/277 crude PI rate. Standard logit (+0.5) inflates rare PI PDR nearly 3.8× to 2.7% (1.0–7.1%) because 7 of 9 provinces had zero PI events."
+          "see": "Binomial-Normal recovers NNRTI 8.3% (5.2–13.0%), NRTI 2.5% (1.1–5.9%), and PI 0.7% (0.1–3.6%; Q = 17.17, p = 0.0002) matching the exact 2/277 crude PI rate. Standard logit (+0.5) inflates rare PI PDR nearly 3.8× to 2.7% (1.0–7.1%) because 7 of 9 provinces had zero PI events — shown live side by side in chart_compare_models."
         }
       ]
     },
@@ -170,16 +180,18 @@
         },
         { "add": "table_input", "as": "tz_class" },
         {
-          "note": "Pool acquired HIVDR separately across NNRTI, NRTI, PI, and post-2019 dolutegravir-era INSTI cohorts using the binomial-normal GLMM."
+          "note": "Pool acquired HIVDR separately across NNRTI, NRTI, PI, and post-2019 dolutegravir-era INSTI cohorts using the binomial-normal GLMM, and filter to the pooled rows for a crisp 4-class interval chart."
         },
         { "add": "pool_estimates", "as": "pool_tz_class" },
         { "connect": { "from": "tz_class", "to": "pool_tz_class", "port": "studies" } },
         { "add": "table_output", "as": "tbl_tz_class" },
         { "connect": { "from": "pool_tz_class", "to": "tbl_tz_class", "port": "table" } },
+        { "add": "select_rows", "as": "tz_class_pooled" },
+        { "connect": { "from": "pool_tz_class", "to": "tz_class_pooled", "port": "records" } },
         { "add": "chart_output", "as": "chart_tz_class" },
-        { "connect": { "from": "pool_tz_class", "to": "chart_tz_class", "port": "records" } },
+        { "connect": { "from": "tz_class_pooled", "to": "chart_tz_class", "port": "records" } },
         {
-          "note": "Filter to NNRTI cohorts and test subgroup heterogeneity between Adults and Children."
+          "note": "Filter to NNRTI cohorts, test subgroup heterogeneity between Adults and Children, and chart the pooled age-group intervals directly."
         },
         { "add": "select_rows", "as": "nnrti_only" },
         { "connect": { "from": "tz_class", "to": "nnrti_only", "port": "records" } },
@@ -187,6 +199,10 @@
         { "connect": { "from": "nnrti_only", "to": "pool_tz_age", "port": "studies" } },
         { "add": "table_output", "as": "tbl_tz_age" },
         { "connect": { "from": "pool_tz_age", "to": "tbl_tz_age", "port": "table" } },
+        { "add": "select_rows", "as": "tz_age_pooled" },
+        { "connect": { "from": "pool_tz_age", "to": "tz_age_pooled", "port": "records" } },
+        { "add": "chart_output", "as": "chart_tz_age" },
+        { "connect": { "from": "tz_age_pooled", "to": "chart_tz_age", "port": "records" } },
         { "run": true },
         {
           "see": "Pooled Tanzania ADR reaches NNRTI 87.1% (k = 23, I² = 87%) and NRTI 75.8% (k = 24, I² = 88%), vs. PI 5.1% (k = 8) and post-2019 dolutegravir-era INSTI 5.5% (k = 4; between-class Q = 301.31, p < 0.0001). NNRTI ADR is significantly higher in Adults (91.3%, k = 15) than Children (77.8%, k = 8; Q = 6.32, p = 0.0119)."
@@ -214,7 +230,7 @@
         { "add": "study_area", "as": "tza_area" },
         { "add": "table_input", "as": "tz_coh_sub" },
         {
-          "note": "Keep cohorts assigned to one of the 6 named Tanzanian regions and pool HIV-1 Subtype C share by region (cohorts lacking subtype counts and single-cohort Mwanza are handled transparently by pool_estimates)."
+          "note": "Keep cohorts assigned to one of the 6 named Tanzanian regions, pool HIV-1 Subtype C share by region, and chart the 5 pooled regional estimates with 95% confidence intervals."
         },
         { "add": "select_rows", "as": "named_reg" },
         { "connect": { "from": "tz_coh_sub", "to": "named_reg", "port": "records" } },
@@ -222,6 +238,10 @@
         { "connect": { "from": "named_reg", "to": "pool_sub_c", "port": "studies" } },
         { "add": "table_output", "as": "tbl_sub_c" },
         { "connect": { "from": "pool_sub_c", "to": "tbl_sub_c", "port": "table" } },
+        { "add": "select_rows", "as": "sub_c_pooled" },
+        { "connect": { "from": "pool_sub_c", "to": "sub_c_pooled", "port": "records" } },
+        { "add": "chart_output", "as": "chart_sub_c" },
+        { "connect": { "from": "sub_c_pooled", "to": "chart_sub_c", "port": "records" } },
         {
           "note": "Compute regional Subtype C percentages across the 6 surveyed regions and join them onto all 31 Tanzanian regions so the 25 unsampled regions remain visibly blank rather than interpolated."
         },
