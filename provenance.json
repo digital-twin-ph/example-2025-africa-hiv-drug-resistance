@@ -133,13 +133,13 @@
     },
     {
       "file": "manual.json",
-      "bytes": 16548,
-      "sha256": "d0f68c773190f494aeb34ddccdf6b9846caad4e3c03e66e551c94c38ff6aea16"
+      "bytes": 16556,
+      "sha256": "f006d3df9f606c395658650716e4a6f253ae62a35c52ddad393163130168d919"
     },
     {
       "file": "fieldwork-project.json.gz",
-      "bytes": 1401138,
-      "sha256": "a9524031688ae40910644d3a333bfebdf12b21b7ffc2bbd48cd4febc7b260c28"
+      "bytes": 1401146,
+      "sha256": "981c75694de4efc21768b35af0c4352d99d917aecc5341e285eaaad1b3527b58"
     }
   ],
   "findings_and_limits": [

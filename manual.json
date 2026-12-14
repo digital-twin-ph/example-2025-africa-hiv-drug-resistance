@@ -4,7 +4,7 @@
   "intro": "Five workflows exploring pretreatment HIV drug resistance (PDR) across 9 South African provinces (277 NCBI GenBank HIV-1 pol sequences, Steegen et al. 2016) alongside acquired HIV drug resistance (ADR) and HIV-1 subtype geography across 25 Tanzanian cohorts (Henerico et al. 2025). Every table and boundary file is bundled in this repository so all five workflows run offline on a fresh device.",
   "workflows": [
     {
-      "name": "Where did pretreatment HIVDR cross WHO’s 10% action threshold? (South Africa)",
+      "name": "Where did pretreatment HIVDR cross WHO’s 10% action threshold in South Africa?",
       "steps": [
         {
           "note": "Start with South Africa’s 9 provincial boundaries from geoBoundaries ZAF/ADM1 (CC BY 3.0 IGO) paired with exact provincial counts from Steegen et al., PLOS ONE 2016 Table 1 (PMC5132262, CC BY 4.0)."
@@ -117,7 +117,7 @@
       ]
     },
     {
-      "name": "Why zero-event strata break naive pooling: Binomial-Normal vs. Logit",
+      "name": "Why do zero-event strata break naive pooling (Binomial-Normal vs. Logit)?",
       "steps": [
         {
           "note": "Load South Africa’s 9 provinces × 3 drug classes (27 strata), where 13 of 27 strata have zero resistance events (2/9 NNRTI, 4/9 NRTI, 7/9 PI)."
@@ -163,7 +163,7 @@
       ]
     },
     {
-      "name": "Acquired HIVDR in Tanzania (2004–2021): drug classes, age, and the dolutegravir era",
+      "name": "How high is acquired HIVDR in Tanzania across drug classes, age, and the dolutegravir era?",
       "steps": [
         {
           "note": "Load 59 cohort-by-class rows across 25 Tanzanian acquired HIVDR cohorts (2004–2021) from Henerico et al., Viruses 2025 Table 1 (PMC12390731, CC BY 4.0). Event counts are explicitly flagged as back-calculated from rounded percentages."
@@ -210,7 +210,7 @@
       ]
     },
     {
-      "name": "Subnational HIV-1 subtype geography across Tanzania (31 regions)",
+      "name": "How does HIV-1 Subtype C vary across Tanzania’s 31 regions?",
       "steps": [
         {
           "note": "Combine Tanzania’s 31 ADM1 regional polygons (geoBoundaries TZA/ADM1, CC BY 4.0) with cohort-level and regional HIV-1 subtype counts from Henerico et al. 2025."

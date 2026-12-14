@@ -175,7 +175,7 @@ const tzRegSubCsv = loadCsv('data/tanzania-regional-subtypes.csv');
 // =========================================================================
 const wf1 = layoutWorkflow({
   schema: 'fieldwork/workflow/1',
-  name: 'Where did pretreatment HIVDR cross WHO’s 10% action threshold? (South Africa)',
+  name: 'Where did pretreatment HIVDR cross WHO’s 10% action threshold in South Africa?',
   nodes: [
     makeAreaNodeFromGeo('zaf_area', 'South Africa (9 provinces)', 'geo/south-africa-9-provinces.geojson', zafMeta),
     makeWideTableNode('prov_wide', 'South Africa PDR by province (Steegen 2016)', zaProvCsv, {
@@ -422,7 +422,7 @@ const wf2 = layoutWorkflow({
 // =========================================================================
 const wf3 = layoutWorkflow({
   schema: 'fieldwork/workflow/1',
-  name: 'Why zero-event strata break naive pooling: Binomial-Normal vs. Logit',
+  name: 'Why do zero-event strata break naive pooling (Binomial-Normal vs. Logit)?',
   nodes: [
     makeWideTableNode('za_class', 'South Africa 9 provinces × 3 drug classes', zaClassCsv, {
       subjectKeys: ['province', 'drug_class'],
@@ -509,7 +509,7 @@ const wf3 = layoutWorkflow({
 // =========================================================================
 const wf4 = layoutWorkflow({
   schema: 'fieldwork/workflow/1',
-  name: 'Acquired HIVDR in Tanzania (2004–2021): drug classes, age, and the dolutegravir era',
+  name: 'How high is acquired HIVDR in Tanzania across drug classes, age, and the dolutegravir era?',
   nodes: [
     makeWideTableNode('tz_class', 'Tanzania 25 ADR cohorts × drug class (Henerico 2025)', tzClassCsv, {
       subjectKeys: ['cohort_id', 'region', 'age_group', 'drug_class'],
@@ -601,7 +601,7 @@ const wf4 = layoutWorkflow({
 // =========================================================================
 const wf5 = layoutWorkflow({
   schema: 'fieldwork/workflow/1',
-  name: 'Subnational HIV-1 subtype geography across Tanzania (31 regions)',
+  name: 'How does HIV-1 Subtype C vary across Tanzania’s 31 regions?',
   nodes: [
     makeAreaNodeFromGeo('tza_area', 'Tanzania (31 regions)', 'geo/tanzania-31-regions.geojson', tzaMeta),
     makeWideTableNode('tz_coh_sub', 'Tanzania cohort Subtype C counts (Henerico 2025)', tzCohortsCsv, {
