@@ -9,9 +9,11 @@ import {join} from 'node:path';
 import {runInThisContext} from 'node:vm';
 
 const REPO = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-const FW = '/Users/hermantolentino/workspace/digitaltwin-ph/fieldwork-batch';
+const FW = process.env.FIELDWORK || '/Users/hermantolentino/workspace/digitaltwin-ph/fieldwork-spike-genomic-b1';
 
 const {executeWorkflow, validateWorkflow} = await import(join(FW, 'build/core.js'));
+const {parseFasta} = await import(join(FW, 'build/sequence-set.js'));
+const {WHO_2009_SDRM_TOKENS} = await import(join(FW, 'build/genomic-references.js'));
 const {dataTable, wideDataTable} = await import(join(FW, 'build/data-table.js'));
 const {tidyLayout, crossings} = await import(join(FW, 'build/layout.js'));
 const {projectDocument, readProjectDocument, workflowOfProject} = await import(join(FW, 'build/project-document.js'));
@@ -693,7 +695,124 @@ const wf5 = layoutWorkflow({
 });
 
 // =========================================================================
-// EXECUTE AND VERIFY EVERY SINGLE WORKFLOW HEADLESSLY IN FIELDWORK 0.228.0
+// WORKFLOW 6 (PHASE B): RAW GENBANK SEQUENCES -> CALL MUTATIONS -> WHO SDRM + TN93 CLUSTERS
+// =========================================================================
+const fastaRaw = readFileSync(join(REPO, 'data/steegen-2016-277-pol.fasta'));
+const fastaSha = sha256(fastaRaw);
+const polSequenceSet = parseFasta(fastaRaw.toString('utf8'), {
+  alphabet: 'dna',
+  source: {filename: 'data/steegen-2016-277-pol.fasta', bytes: fastaRaw.length, sha256: fastaSha},
+});
+
+const wf6 = layoutWorkflow({
+  schema: 'fieldwork/workflow/1',
+  name: 'Can we call WHO 2009 SDRMs and HIV-1 molecular clusters directly from 277 raw GenBank pol sequences?',
+  nodes: [
+    {
+      id: 'seq_pol', type: 'sequence_input', x: 0, y: 0,
+      params: {
+        label: '277 GenBank HIV-1 pol sequences (Steegen 2016)',
+        alphabet: 'dna',
+        sourceInfo: {fileName: 'data/steegen-2016-277-pol.fasta', format: 'fasta'},
+        data: polSequenceSet,
+      },
+    },
+    {
+      id: 'call_pol', type: 'call_mutations', x: 0, y: 0,
+      params: {
+        label: 'Align to HXB2 and call PR/RT mutations',
+        referenceId: 'hxb2-pol',
+        ambiguousCodonPolicy: 'strict-phased',
+        band: 64,
+      },
+    },
+    {
+      id: 'rules_sdrm', type: 'apply_ruleset', x: 0, y: 0,
+      params: {
+        label: 'Classify WHO 2009 SDRM resistance classes',
+        ruleset: {id: WRITTEN_IN_WORKFLOW, version: '0.1.0', title: 'WHO 2009 SDRM surveillance', inputs: [['subjects', 'table']], output: 'table'},
+        parameters: {},
+        authored: {
+          title: 'WHO 2009 SDRM surveillance (Bennett et al. 2009)',
+          mustNotBeReadAs: 'Individual clinical treatment recommendation; population drug-resistance surveillance screen only.',
+          fields: [
+            {attribute: 'pr_mutations', predicate: 'fwa:prMut', kind: 'term'},
+            {attribute: 'rt_mutations', predicate: 'fwa:rtMut', kind: 'term'},
+          ],
+          rules: [
+            {any: [{all: [{field: 'fwa:rtMut', comparator: 'containsToken', value: WHO_2009_SDRM_TOKENS.NNRTI}]}], then: [{predicate: 'fwa:nnrti_sdrm', value: 'fwa:NNRTI_SDRM'}]},
+            {any: [{all: [{field: 'fwa:rtMut', comparator: 'containsToken', value: WHO_2009_SDRM_TOKENS.NRTI}]}], then: [{predicate: 'fwa:nrti_sdrm', value: 'fwa:NRTI_SDRM'}]},
+            {any: [{all: [{field: 'fwa:prMut', comparator: 'containsToken', value: WHO_2009_SDRM_TOKENS.PI}]}], then: [{predicate: 'fwa:pi_sdrm', value: 'fwa:PI_SDRM'}]},
+          ],
+          otherwise: [
+            {predicate: 'fwa:nnrti_sdrm', value: 'fwa:None'},
+            {predicate: 'fwa:nrti_sdrm', value: 'fwa:None'},
+            {predicate: 'fwa:pi_sdrm', value: 'fwa:None'},
+          ],
+        },
+      },
+    },
+    {
+      id: 'grp_nnrti', type: 'group_table', x: 0, y: 0,
+      params: {label: 'Count isolates by NNRTI SDRM status', by: ['nnrti_sdrm'], aggregate: 'count'},
+    },
+    {
+      id: 'chart_raw_nnrti', type: 'chart_output', x: 0, y: 0,
+      params: {
+        label: 'Sequence-called NNRTI SDRM status (277 GenBank pol isolates)',
+        keyColumn: 'nnrti_sdrm',
+        chartTitle: '23 of 277 GenBank HIV-1 pol sequences carry WHO 2009 NNRTI SDRMs (8.3%)',
+        subtitle: 'Called directly in-browser from raw Sanger FASTA aligned to HXB2 (K03455.1) under strict-phased IUPAC codon rules.',
+        sourceNote: 'NCBI GenBank KT892975–KT893251 (Steegen et al., PLOS ONE 2016, CC BY 4.0).',
+      },
+    },
+    {
+      id: 'tbl_sdrm_raw', type: 'table_output', x: 0, y: 0,
+      params: {label: 'Per-isolate mutation calls and WHO 2009 SDRM flags', inputMode: 'table'},
+    },
+    {
+      id: 'dist_tn93', type: 'genetic_distance', x: 0, y: 0,
+      params: {
+        label: 'Pairwise TN93 genetic links (WHO SDRM-masked)',
+        metric: 'tn93',
+        ambiguityMode: 'resolve',
+        maxDistance: 0.015,
+        minOverlap: 500,
+        maskPreset: 'hxb2-who-sdrm-2009',
+      },
+    },
+    {
+      id: 'net_nodes', type: 'shape_table_as_network', x: 0, y: 0,
+      params: {label: 'Clustered isolates (nodes)', shape: 'links', gives: 'nodes', from: 'sequence_a', to: 'sequence_b'},
+    },
+    {
+      id: 'net_links', type: 'shape_table_as_network', x: 0, y: 0,
+      params: {label: 'Molecular links (edges)', shape: 'links', gives: 'links', from: 'sequence_a', to: 'sequence_b'},
+    },
+    {
+      id: 'net_clusters', type: 'network_output', x: 0, y: 0,
+      params: {
+        label: 'HIV-1 pol molecular cluster network (TN93 <= 0.015, SDRM-masked)',
+        chartTitle: 'Three HIV-1 pol molecular pairs across 277 South African pretreatment isolates (TN93 <= 0.015)',
+      },
+    },
+  ],
+  edges: [
+    edge('e1', 'seq_pol', 'call_pol', 'sequences'),
+    edge('e2', 'call_pol', 'rules_sdrm', 'subjects'),
+    edge('e3', 'rules_sdrm', 'grp_nnrti', 'records'),
+    edge('e4', 'grp_nnrti', 'chart_raw_nnrti', 'records'),
+    edge('e5', 'rules_sdrm', 'tbl_sdrm_raw', 'table'),
+    edge('e6', 'call_pol', 'dist_tn93', 'calls'),
+    edge('e7', 'dist_tn93', 'net_nodes', 'records'),
+    edge('e8', 'dist_tn93', 'net_links', 'records'),
+    edge('e9', 'net_nodes', 'net_clusters', 'nodes'),
+    edge('e10', 'net_links', 'net_clusters', 'links'),
+  ],
+});
+
+// =========================================================================
+// EXECUTE AND VERIFY EVERY SINGLE WORKFLOW HEADLESSLY IN FIELDWORK
 // =========================================================================
 const workflows = [
   {key: 'africa-hiv-drug-resistance-2025/w1', wf: wf1},
@@ -701,6 +820,7 @@ const workflows = [
   {key: 'africa-hiv-drug-resistance-2025/w3', wf: wf3},
   {key: 'africa-hiv-drug-resistance-2025/w4', wf: wf4},
   {key: 'africa-hiv-drug-resistance-2025/w5', wf: wf5},
+  {key: 'africa-hiv-drug-resistance-2025/w6', wf: wf6},
 ];
 
 for (const {key, wf} of workflows) {
@@ -715,7 +835,7 @@ for (const {key, wf} of workflows) {
     process.exit(1);
   }
   for (const r of run.receipts) {
-    if (['who_rule', 'moran_nnrti', 'k103n_rule', 'kzn_rule', 'kzn_2x2', 'pool_bn', 'pool_logit', 'pool_tz_class', 'pool_tz_age', 'pool_sub_c'].includes(r.nodeId)) {
+    if (['who_rule', 'moran_nnrti', 'k103n_rule', 'kzn_rule', 'kzn_2x2', 'pool_bn', 'pool_logit', 'pool_tz_class', 'pool_tz_age', 'pool_sub_c', 'seq_pol', 'call_pol', 'dist_tn93'].includes(r.nodeId)) {
       console.log(`  receipt [${r.nodeId}]: ${r.method}`);
     }
   }
@@ -876,6 +996,14 @@ const notes = [
     ].join('\n\n'),
     about: 'map_sub_c',
   },
+  {
+    kind: 'authored', id: 'ch9-phase-b-sequences', section: 'Results', fn: 'finding',
+    text: [
+      '**Closing the loop from raw DNA sequences (Part 6, Phase B):** Instead of starting from pre-tabulated mutations, Workflow 6 begins directly with the **277 raw GenBank HIV-1 *pol* Sanger FASTA sequences** (`KT892975–KT893251`), aligns them in WebAssembly against bundled **HXB2 (`K03455.1`)** under WHO CPR **strict-phased** IUPAC rules, and reproduces **277/277** Table 2 WHO 2009 SDRM classifications (**23 NNRTI, 7 NRTI, 2 PI**) directly through `Apply ruleset`.',
+      'In parallel, `Genetic distance` computes all **38,226** pairwise **TN93** distances after **masking all 43 WHO 2009 SDRM codons (129 nt)** so convergent drug selection cannot fabricate links, revealing **3 molecular pairs (6 isolates)** at TN93 ≤ 0.015 (`KT892997.1–KT893005.1`, `KT893046.1–KT893047.1`, and `KT893088.1–KT893155.1`). As the receipt states: *genetic closeness is not proven transmission; identical sequences can reflect duplicate sampling*.',
+    ].join('\n\n'),
+    about: 'net_clusters',
+  },
 
   // --- 3 CONCEPTUAL EXPLORE STOPS (pure mental-model diagrams; all data charts are live above) ---
   {
@@ -923,6 +1051,7 @@ const story = {
     {id: 'ch7-tz-age', workflow: 'africa-hiv-drug-resistance-2025/w4', node: 'chart_tz_age', title: 'Part 4b · Adults (91.3%) vs. Children (77.8%) and source-table audits', note: 'ch7-tz-age'},
     {id: 'ch8a-tz-subtypes-chart', workflow: 'africa-hiv-drug-resistance-2025/w5', node: 'chart_sub_c', title: 'Part 5a · Pooled HIV-1 Subtype C share across 5 Tanzanian regions', note: 'ch8a-tz-subtypes-chart'},
     {id: 'ch8-tz-subtypes', workflow: 'africa-hiv-drug-resistance-2025/w5', node: 'map_sub_c', title: 'Part 5b · Mapping Tanzania’s Subtype C gradient and 25 unsampled regions', note: 'ch8-tz-subtypes', date: '2025-08-01', dateEnd: '2025-08-31', view: {lat: -6.3, lng: 35.0, zoom: 6}},
+    {id: 'ch9-phase-b-sequences', workflow: 'africa-hiv-drug-resistance-2025/w6', node: 'net_clusters', title: 'Part 6 · Live from 277 raw GenBank pol sequences: WHO SDRM calling and masked TN93 molecular clusters', note: 'ch9-phase-b-sequences'},
   ],
   explore: {
     notes: [
@@ -939,7 +1068,7 @@ const story = {
 };
 
 const validStory = readStory(story, workflows.map(w => w.key));
-if (!validStory || validStory.marks.length !== 10 || validStory.explore?.notes.length !== 3) {
+if (!validStory || validStory.marks.length !== 11 || validStory.explore?.notes.length !== 3) {
   throw new Error('Story failed readStory validation!');
 }
 
@@ -961,7 +1090,7 @@ const project = {
 const validatedProject = validateProject(project);
 if (validatedProject.notes?.length !== notes.length) throw new Error('validateProject dropped notes!');
 if (Object.keys(validatedProject.publication ?? {}).length !== Object.keys(publication).length) throw new Error('validateProject dropped publication keys!');
-if (validatedProject.story?.marks?.length !== 10 || validatedProject.story?.explore?.notes?.length !== 3) throw new Error('validateProject dropped story items!');
+if (validatedProject.story?.marks?.length !== 11 || validatedProject.story?.explore?.notes?.length !== 3) throw new Error('validateProject dropped story items!');
 
 const doc = projectDocument(validatedProject, workflows.map(({key, wf}) => {
   const copy = structuredClone(wf);
@@ -980,7 +1109,7 @@ console.log(`\nWrote ${outPath}: ${gz.length.toLocaleString('en')} bytes (sha256
 const decompressed = JSON.parse(gunzipSync(readFileSync(outPath)).toString('utf8'));
 const readBack = readProjectDocument(decompressed);
 const projectBack = validateProject(readBack.project);
-if (readBack.workflows.length !== 5) throw new Error('Expected 5 workflows on readBack');
+if (readBack.workflows.length !== 6) throw new Error('Expected 6 workflows on readBack');
 if (Object.keys(readBack.images ?? {}).length !== 3) throw new Error('Expected 3 images on readBack');
 if (projectBack.notes?.length !== notes.length) throw new Error('Round-trip lost notes!');
 for (let i = 0; i < readBack.workflows.length; i++) {
@@ -991,4 +1120,4 @@ for (let i = 0; i < readBack.workflows.length; i++) {
     throw new Error(`Round-trip workflow ${i + 1} failed execution!`);
   }
 }
-console.log(`Round-trip verified: validateProject OK (${Object.keys(projectBack.publication).length} publication parts, ${projectBack.notes.length} notes, 3 diagrams, ${projectBack.story.marks.length} chapters, ${projectBack.story.explore.notes.length} Explore stops); 5/5 hydrated workflows executed cleanly.`);
+console.log(`Round-trip verified: validateProject OK (${Object.keys(projectBack.publication).length} publication parts, ${projectBack.notes.length} notes, 3 diagrams, ${projectBack.story.marks.length} chapters, ${projectBack.story.explore.notes.length} Explore stops); 6/6 hydrated workflows executed cleanly.`);
